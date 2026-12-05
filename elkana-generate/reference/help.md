@@ -1,0 +1,125 @@
+# elkana-generate: help
+
+**elkana-generate** turns a plain description into 3D-printable files. Tell it what you need ("a wall hook
+for a 20 mm rail", "a stackable drawer 80 mm wide") and the AI:
+
+1. **Asks** the questions needed to understand the design, including fit, size, materials and colours.
+2. **Shows two realistic concept previews** for approval before creating or editing CAD. One shows the
+   product in real-world use, and the other shows the same design from another angle.
+3. **Builds after approval** in OpenSCAD or Layerling. Checks fit, bed size, supports and filament.
+4. **Delivers** print-ready STLs, a 3MF when configured, and the product package with the same approved
+   two images.
+
+You slice and print it yourself: it never sends anything to your printer.
+
+## Commands
+
+In **Claude Code** type them as shown. In **Codex** write `$elkana-generate` instead of `/elkana-generate`
+(e.g. `$elkana-generate install`), or just ask "use elkana-generate to ...".
+
+| Command | What it does |
+|---|---|
+| `/elkana-generate install` | First-time setup or repair/update: installs OpenSCAD, the BOSL2 library, Layerling (with an app that starts it), a Python toolchain for checks and previews, connects Layerling to your AI (MCP), asks about your printer, then tells you what's left to do. Safe to run again any time. |
+| `/elkana-generate <what you want>` | Design something new. The AI asks its questions, including whether to build it in OpenSCAD or Layerling, with a recommendation. |
+| `/elkana-generate openscad <what you want>` | Same, built in OpenSCAD (no tool question). |
+| `/elkana-generate layerling <what you want>` | Same, built in Layerling (no tool question). |
+| `/elkana-generate update <design name or source path> <changes>` | Revise that design in place, including from a new conversation. |
+| `/elkana-generate structure` | Choose one folder for all your files. It's organized into `OpenSCAD`, `STL`, `Layerling`, `3MF` and `Product` subfolders, with a subfolder per design in each. Run it again any time to see or change it. |
+| `/elkana-generate filament` | Tell it which filament spools you have (material + colour). From then on the AI suggests and uses only those colours. Run it again whenever you buy or use up a spool: it updates the list. |
+| `/elkana-generate help` | This guide. |
+
+Examples:
+
+```
+/elkana-generate a phone stand for an iPhone 16 Pro Max, adjustable angle
+/elkana-generate openscad a stackable drawer, 80 mm wide and 40 mm high
+/elkana-generate layerling a minimalist pen cup with my initials
+/elkana-generate openscad clearance test
+/elkana-generate update desk_hook make the opening 22 mm
+```
+
+## OpenSCAD or Layerling?
+
+| | **OpenSCAD** | **Layerling** |
+|---|---|---|
+| Best for | mechanical parts: exact sizes, fits, hinges, threads, drawers, things you'll resize | shape-based designs you want to tweak by hand afterwards |
+| You see | the code and the live 3D preview update as the AI saves | every shape appear in the editor, one by one |
+| Changing it later | drag the Customizer sliders, or ask the AI | push, drag, round edges yourself, or ask the AI |
+| Fit checking | automatic, in every position | the AI exports and checks the parts |
+| Where it opens | the OpenSCAD app | the Layerling app, one window; several designs are built one after another in it |
+| AI usage | lower (one script) | higher (every shape is a step), about 1.5–3× |
+
+Not sure? Run plain `/elkana-generate` and take the recommendation.
+
+## What every design follows
+
+- **Questions first**: nothing is built before you've answered (or said "defaults").
+- **Saved where you want**: every file goes into your chosen folders automatically (see `structure`).
+- **Least filament, full strength**: walls sized to the load, open frames instead of solid slabs, strong parts
+  kept solid; the saving is reported.
+- **No supports** where at all possible (smart orientation, 45° chamfers, teardrop holes, short bridges);
+  if one is unavoidable you're told where and why.
+- **Print orientation**: STLs come ready to print.
+- **Colours**: a recommended main colour + accent, chosen only from the spools you have (see `filament`),
+  with the reason.
+- **Product info**: a buyer-facing name and description, the category (from your shop's categories), sizes,
+  print hours, grams and two realistic product photos, zipped per design. Text and print estimates can
+  be updated independently of the photos.
+- **Print settings**: layer height, walls, infill, brim, ironing and supports picked for each design, with
+  the reason, saved inside the 3MF so Bambu Studio opens ready to print.
+- **As many plates as needed**: a design is never squeezed to fit one plate; you're told what goes on each.
+- **Fits** use your printer's clearances. Print the **clearance test** once and tell the AI which hole fits,
+  and every later design fits better.
+
+## What you get, and where
+
+Files go into the folder you chose with `/elkana-generate structure`, organized by type, each design in its
+own subfolder. Product ZIPs share one folder:
+
+| Subfolder | Files for a design called `desk_hook` |
+|---|---|
+| `STL/` | `desk_hook/*.stl` (one per part, in print orientation) and `desk_hook/preview.png` |
+| `OpenSCAD/` | `desk_hook/desk_hook.scad`: the editable source with its sliders |
+| `Layerling/` | `desk_hook/desk_hook.lyl` with print plates first and the assembled view on a reference plate |
+| `3MF/` | `desk_hook/desk_hook_PLA.3mf`: sliced with the recommended settings, ready to send to a Bambu Lab printer from Bambu Studio; `desk_hook_print.json` lists those settings |
+| `Product/` | `desk_hook/product.md` (name, description, size per piece, print hours, grams, category, other materials), `product.json` (the same, for a shop import), `images/` (two realistic product photos, main and alternate angle) |
+| `Product ZIPs/` | `desk_hook_product.zip`, with the product information and images in one file |
+
+3MFs are made automatically once the folder is set, if you print on a Bambu Lab printer and have Bambu Studio
+installed; they use the material and colour you agreed for that design. Ask for a different setting
+("use 4 walls", "add a brim") and the 3MF is remade without rebuilding the model. Before you set folders, everything goes to
+`<workspace>/designs/<name>/` (workspace default: `Documents/Elkana`).
+
+In the same conversation, say "make it 10 mm taller" or "round the corners" and the AI updates the
+current design automatically. In a new conversation, use `update` with the design name or source path.
+For revisions, you also get two previews of the proposed change before the AI edits the existing project.
+Request revised images explicitly if you want another preview round.
+
+## Your settings
+
+`~/.elkana/config.json` (Windows `%USERPROFILE%\.elkana\config.json`) holds your printer, nozzle, bed size,
+materials, filament brand, your filament spools, fit clearances, design folder, your shop (name, link,
+categories) and tool locations. Ask the AI to change them
+("my nozzle is now 0.6", "I switched to a Prusa MK4S"), or run install again.
+
+## Requirements
+
+- macOS 13+ or Windows 10/11, about 3 GB free space, internet for the install.
+- Claude Code (CLI, desktop app Code tab, or IDE extension) or Codex. A chat in the browser can't install
+  anything or open the apps.
+- Optional: Bambu Studio, for the ready-to-print 3MF files and print time / gram estimates on Bambu Lab printers.
+
+## Troubleshooting
+
+- **The AI can't see Layerling**: open the Layerling app and click "Create new 3D design"; if you just
+  installed, restart Claude Code / Codex once.
+- **Layerling opened in a browser tab**: run `/elkana-generate install` again; it upgrades the Layerling app
+  so designs always open in its own window (on a Mac it needs the Xcode command line tools).
+- **Layerling won't open**: run `/elkana-generate install` again; it repairs the server and the app.
+- **OpenSCAD preview doesn't update**: in OpenSCAD turn on Design → Automatic Reload and Preview.
+- **Parts too tight or loose**: print the clearance test and report which hole fits.
+
+## Coming later
+
+Specialised generators (clickers, keychains and more) will appear as extra commands, e.g.
+`/elkana-generate keychain ...`. They follow the same questions, checks and delivery.

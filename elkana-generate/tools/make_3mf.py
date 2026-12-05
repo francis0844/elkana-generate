@@ -1,0 +1,57 @@
+"""Make the print-ready 3MF for a design from its STLs (Layerling designs, or after changing material).
+
+    python make_3mf.py <design_name>                    # all STLs in the design's STL folder, first material
+    python make_3mf.py <design_name> --material petg
+    python make_3mf.py <design_name> --stl-dir <folder>  # STLs somewhere else
+
+Writes <root>/3MF/<name>/<name>_<MATERIAL>.3mf (sliced by Bambu Studio, plates arranged, ready to send
+to the printer), using the design's recommended print settings from <root>/3MF/<name>/<name>_print.json
+when it exists (they are saved inside the 3MF). If the design has product info, its print time and
+grams are refreshed too. Needs a root folder (`/elkana-generate structure`),
+a Bambu Lab printer and Bambu Studio.
+"""
+import argparse
+import json
+import pathlib
+import subprocess
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from elkana_config import PRINTER, design_paths, threemf_enabled  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("name")
+    ap.add_argument("--material")
+    ap.add_argument("--stl-dir")
+    ap.add_argument("--quality")
+    a = ap.parse_args()
+    if not threemf_enabled():
+        raise SystemExit("No 3MF: set a root folder with `/elkana-generate structure` (Bambu Lab printer + Bambu Studio needed).")
+    dp = design_paths(a.name, make=True)
+    stl_dir = pathlib.Path(a.stl_dir) if a.stl_dir else dp["stl_dir"]
+    stls = sorted(str(p) for p in stl_dir.glob("*.stl"))
+    if not stls:
+        raise SystemExit(f"No STL files in {stl_dir}")
+    ps = dp["print_settings"]
+    S = json.loads(ps.read_text(encoding="utf-8")) if ps.exists() else {}
+    mat = (a.material or S.get("material") or (PRINTER.get("materials") or ["PLA"])[0]).lower()
+    out = dp["threemf_dir"] / f"{a.name}_{mat.upper()}.3mf"
+    cmd = [sys.executable, str(pathlib.Path(__file__).with_name("slice.py")), "--material", mat]
+    if ps.exists():
+        cmd += ["--settings", str(ps)]
+    else:
+        print(f"note: no print settings file {ps}; using the printer's standard profile")
+    if a.quality:
+        cmd += ["--quality", a.quality]
+    r = subprocess.run(cmd + [str(out), *stls])
+    if r.returncode == 0 and dp["product_json"].exists():
+        # print time and grams changed: refresh the product info (text only, the pictures stay)
+        subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("product.py")), a.name, "--no-images",
+                        "--stl-dir", str(stl_dir)])
+    sys.exit(r.returncode)
+
+
+if __name__ == "__main__":
+    main()
