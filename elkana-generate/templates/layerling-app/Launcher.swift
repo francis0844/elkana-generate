@@ -100,7 +100,17 @@ final class LayerlingLauncher: NSObject, NSApplicationDelegate, WKNavigationDele
 
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls where url.scheme == "layerling-app" {
-            let path: String? = url.host == "new" ? "/?editor=1" : nil
+            var path: String?
+            if url.host == "new" {
+                var target = URLComponents()
+                target.path = "/"
+                target.queryItems = [URLQueryItem(name: "editor", value: "1")]
+                if let marker = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                    .queryItems?.first(where: { $0.name == "elkanaLaunch" })?.value {
+                    target.queryItems?.append(URLQueryItem(name: "elkanaLaunch", value: marker))
+                }
+                path = target.string
+            }
             if let editor {
                 if let path, let target = URL(string: path, relativeTo: editorURL) {
                     editor.load(URLRequest(url: target))

@@ -194,8 +194,8 @@ fi
 
 # Layerling app: a menu entry that opens the editor in its own Chrome/Chromium/Edge window.
 DESKTOP="$HOME/.local/share/applications/layerling.desktop"
-if [ -f "$DESKTOP" ]; then ok "Layerling app (menu entry)"
-elif [ $CHECK = 1 ]; then miss "Layerling app (menu entry)"
+if [ $CHECK = 1 ]; then
+  [ -f "$DESKTOP" ] && ok "Layerling app (menu entry)" || miss "Layerling app (menu entry)"
 elif [ -n "$LDIR" ]; then
   cat > "$ELKANA_HOME/bin/layerling-app" <<EOF
 #!/bin/sh
@@ -211,8 +211,9 @@ done
 exec xdg-open "$URL/\${1:-}"
 EOF
   chmod 755 "$ELKANA_HOME/bin/layerling-app"
-  mkdir -p "$(dirname "$DESKTOP")"
-  cat > "$DESKTOP" <<EOF
+  if [ ! -f "$DESKTOP" ]; then
+    mkdir -p "$(dirname "$DESKTOP")"
+    cat > "$DESKTOP" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Layerling
@@ -222,19 +223,20 @@ Icon=applications-graphics
 Categories=Graphics;3DGraphics;
 Terminal=false
 EOF
+  fi
   done_ "Layerling app (menu entry, opens in a Chrome/Chromium window)"
 fi
 
 # ---------- 9. MCP connector launcher (used by every AI app) ----------
 WRAP="$ELKANA_HOME/bin/layerling-mcp"
-if [ -n "$LDIR" ] && [ $CHECK = 0 ]; then
+if [ -n "$LDIR" ] && [ $CHECK = 0 ] && [ -x "$VPY" ]; then
   cat > "$WRAP" <<EOF
 #!/bin/sh
 # Starts Layerling's MCP server for an AI app. The token stays in a private file.
 export LAYERLING_URL="$URL"
 [ -s "$TOKEN_FILE" ] && export LAYERLING_MCP_TOKEN="\$(cat "$TOKEN_FILE")"
 export LAYERLING_MCP_OPEN_EDITOR=0
-exec "$NODE" "$LDIR/scripts/layerling-mcp-server.mjs"
+exec "$VPY" "$ELKANA_HOME/tools/layerling_mcp.py" "$NODE" "$LDIR/scripts/layerling-mcp-server.mjs"
 EOF
   chmod 755 "$WRAP"; done_ "MCP launcher $WRAP"
 fi

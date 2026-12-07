@@ -247,14 +247,14 @@ fi
 
 # ---------- 9. MCP connector launcher (used by every AI app) ----------
 WRAP="$ELKANA_HOME/bin/layerling-mcp"
-if [ -n "$LDIR" ] && [ $CHECK = 0 ]; then
+if [ -n "$LDIR" ] && [ $CHECK = 0 ] && [ -x "$VPY" ]; then
   cat > "$WRAP" <<EOF
 #!/bin/sh
 # Starts Layerling's MCP server for an AI client (Claude Code, Codex). The token stays in a private file.
 export LAYERLING_URL="$URL"
 [ -s "$TOKEN_FILE" ] && export LAYERLING_MCP_TOKEN="\$(cat "$TOKEN_FILE")"
 export LAYERLING_MCP_OPEN_EDITOR=0
-exec "$NODE" "$LDIR/scripts/layerling-mcp-server.mjs"
+exec "$VPY" "$ELKANA_HOME/tools/layerling_mcp.py" "$NODE" "$LDIR/scripts/layerling-mcp-server.mjs"
 EOF
   chmod 755 "$WRAP"; done_ "MCP launcher $WRAP"
 fi

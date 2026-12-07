@@ -8,8 +8,10 @@ watches every shape appear and can edit by hand afterwards. Layerling's own skil
 
 ## Connecting
 
-1. **Use the Layerling app.** Run `<python> <tools>/layerling_app.py new` once for each genuinely new
-   design. It opens the app, starts the design and prints its `editorNumber`. For a revision, use the same
+1. **Use the Layerling app.** After preview approval, call `layerling_new_project` once for a genuinely
+   new design. It launches Layerling and returns the `editorNumber` and `projectId`.
+   If MCP tools are unavailable, use `<python> <tools>/layerling_app.py new`.
+   For a revision, use the same
    project from the app's Designs list and get its editor number and project ID with `layerling_list_editors`.
    Use `layerling_app.py show` to bring the app forward. Follow `generate.md`, section 6, for revisions.
    Open the existing entry using the app's Designs list even when it is absent from the live editors.
@@ -19,7 +21,7 @@ watches every shape appear and can edit by hand afterwards. Layerling's own skil
    uncertain, ask the user to identify or open it.
    - Pass the selected `editorNumber` to every call. Verify its project ID before editing or retrying
      after a connection loss. Ignore other editors and avoid `layerling_open_editor`, which opens a browser tab.
-   - If the launcher asks for manual creation, click "Create new 3D design" only for a genuinely new design.
+   - If launching times out, check the Designs list for the new project before trying again.
 2. If the `layerling_*` tools aren't loaded in this session (the client loads MCP servers only at start, so
    right after install they aren't), use the script client instead, same tools and arguments:
    `<python> <tools>/lyl.py list_editors`, `<python> <tools>/lyl.py create_shape '{"kind":"box",...}' --editor N`,

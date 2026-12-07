@@ -198,8 +198,9 @@ set /p LAYERLING_MCP_TOKEN=<"$TokenFile"
 # Launcher: "Layerling" in the Start menu and on the desktop, opening it in its own Edge/Chrome window.
 $AppVbs = Join-Path $Bin 'layerling-app.vbs'
 $StartMenu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Layerling.lnk'
-if (Test-Path $StartMenu) { Ok "Layerling app shortcut" }
-elseif ($Check) { Miss "Layerling app shortcut" }
+if ($Check) {
+  if (Test-Path $StartMenu) { Ok "Layerling app shortcut" } else { Miss "Layerling app shortcut" }
+}
 elseif ($LDir) {
   $vbs = @"
 ' Opens the local Layerling in its own window; starts the server first if it isn't running.
@@ -218,19 +219,22 @@ If Not IsUp() Then
     WScript.Sleep 500
   Next
 End If
+target = "$Url/"
+If WScript.Arguments.Count > 0 Then target = target & WScript.Arguments(0)
 chrome = sh.ExpandEnvironmentStrings("%ProgramFiles%") & "\Google\Chrome\Application\chrome.exe"
 edge = sh.ExpandEnvironmentStrings("%ProgramFiles(x86)%") & "\Microsoft\Edge\Application\msedge.exe"
 If fs.FileExists(chrome) Then
-  sh.Run """" & chrome & """ --app=$Url/", 1, False
+  sh.Run Chr(34) & chrome & Chr(34) & " --app=" & Chr(34) & target & Chr(34), 1, False
 ElseIf fs.FileExists(edge) Then
-  sh.Run """" & edge & """ --app=$Url/", 1, False
+  sh.Run Chr(34) & edge & Chr(34) & " --app=" & Chr(34) & target & Chr(34), 1, False
 Else
-  sh.Run "$Url/", 1, False
+  sh.Run """" & target & """", 1, False
 End If
 "@
   Set-Content -Encoding ASCII $AppVbs $vbs
   $ws = New-Object -ComObject WScript.Shell
   foreach ($lnk in @($StartMenu, (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Layerling.lnk'))) {
+    if (Test-Path $lnk) { continue }
     $sc = $ws.CreateShortcut($lnk); $sc.TargetPath = "$env:WINDIR\System32\wscript.exe"; $sc.Arguments = "`"$AppVbs`""
     $ico = Join-Path $LDir 'apps\web\public\favicon.ico'; if (Test-Path $ico) { $sc.IconLocation = $ico }
     $sc.Save()
@@ -240,14 +244,14 @@ End If
 
 # ---------- 9. MCP connector launcher (used by every AI app) ----------
 $Wrap = Join-Path $Bin 'layerling-mcp.cmd'
-if ($LDir -and -not $Check) {
+if ($LDir -and -not $Check -and (Test-Path $VPy)) {
   $w = @"
 @echo off
 rem Starts Layerling's MCP server for an AI client (Claude Code, Codex). The token stays in a private file.
 set LAYERLING_URL=$Url
 if exist "$TokenFile" set /p LAYERLING_MCP_TOKEN=<"$TokenFile"
 set LAYERLING_MCP_OPEN_EDITOR=0
-"$Node" "$LDir\scripts\layerling-mcp-server.mjs"
+"$VPy" "$ElkanaHome\tools\layerling_mcp.py" "$Node" "$LDir\scripts\layerling-mcp-server.mjs"
 "@
   Set-Content -Encoding ASCII $Wrap $w
   Done "MCP launcher $Wrap"

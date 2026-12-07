@@ -31,6 +31,18 @@ Or let your AI do it. Open any of the apps below and say:
 
 > Install the Elkana Generate skill by running `install.sh` (Windows: `install.ps1`) in `<this folder>`.
 
+## Click-free Layerling projects
+
+After approving a new design, Codex or Claude Code can call `layerling_new_project` to launch Layerling
+and create the project. The tool returns the editor number and project ID. An Elkana revision continues
+in the existing project. macOS uses Elkana's native Layerling launcher. Windows and Linux open a
+Layerling app window with a compatible browser, or use the default browser when needed.
+
+On another device, download the latest repository and rerun the **full installer** above. Restart
+your AI client so it discovers the tool. A skill-only install or `--apps-only` does not update the launch
+scripts. The installer downloads Layerling from its upstream repository on a fresh setup and reuses an
+existing installation. Updating Elkana's connector and updating Layerling itself are separate operations.
+
 ## Which AI apps
 
 The installer adds two things to every app it finds: the **skill** (the instructions) and the **Layerling

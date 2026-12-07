@@ -112,8 +112,8 @@ categories) and tool locations. Ask the AI to change them
 
 ## Troubleshooting
 
-- **The AI can't see Layerling**: open the Layerling app and click "Create new 3D design"; if you just
-  installed, restart Claude Code / Codex once.
+- **The AI can't see the new-project tool**: run the full installer from the latest Elkana download
+  and restart the AI client. For a new design, `layerling_app.py new` is the command-line equivalent.
 - **Layerling opened in a browser tab**: run `/elkana-generate install` again; it upgrades the Layerling app
   so designs always open in its own window (on a Mac it needs the Xcode command line tools).
 - **Layerling won't open**: run `/elkana-generate install` again; it repairs the server and the app.

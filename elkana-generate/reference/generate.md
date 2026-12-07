@@ -14,7 +14,7 @@ Read `design-rules.md` first. For a revision or the `update` command, start at s
 3. Check the tool that may be used:
    - OpenSCAD: `paths.openscad` exists.
    - Layerling: `paths.layerling_url` answers (curl / Invoke-WebRequest). The Layerling app starts the server
-     itself. Use `layerling_app.py new` for new designs and the app's Designs list for revisions. Follow
+     itself. Use `layerling_new_project` after preview approval for new designs and the app's Designs list for revisions. Follow
      `layerling.md` to select the correct project and editor.
    If the user picked a tool that isn't installed, say so and offer `install` or the other tool.
 

@@ -12,7 +12,7 @@ Cursor, Gemini CLI, Windsurf, VS Code Copilot, OpenCode):
 | Tools `~/.elkana/tools` | scad.py, check.py, render.py, slice.py, make_3mf.py, product.py, lyl.py, layerling_app.py, cad.py, elkana_config.py |
 | Layerling in `~/layerling` | local copy of the Layerling editor, built for production |
 | Layerling server at login | macOS LaunchAgent `com.elkana.layerling`; Windows Startup shortcut; Linux systemd user service `elkana-layerling` |
-| "Layerling" app | macOS `~/Applications/Layerling.app`, a native window built with swiftc (one window; the AI opens designs in it with `layerling-app://new`); Windows Start menu + desktop shortcut (an Edge/Chrome app window) |
+| "Layerling" app | macOS `~/Applications/Layerling.app`, a native window built with swiftc (one window; `layerling_new_project` opens designs in it); Windows Start menu + desktop shortcut (an Edge/Chrome app window) |
 | MCP connector `layerling` + the skills | `scripts/register_clients.py` adds the connector and the skills (`elkana-generate`, Layerling's `layerling-mcp-skill`) to every AI app it finds: Claude Code, Claude desktop (connector + an upload zip), Codex, Cursor, Gemini CLI, Windsurf, VS Code Copilot, OpenCode, `~/.agents/skills`. Token kept in a private file |
 | Settings `~/.elkana/config.json` | printer, nozzle, bed, materials, filaments, clearances, workspace, folder structure, tool paths |
 
@@ -85,7 +85,7 @@ categories (`shop.product_info=false` turns it off).
   copy `<templates>/clearance_test.scad` to `<workspace>/designs/clearance_test/`, add nothing, and run
   `openscad -o <scratch>/bar.stl -D 'part="bar"' clearance_test.scad` (quick smoke test).
 - Layerling: the server answers at `paths.layerling_url`; `<python> <tools>/layerling_app.py new` opens the
-  app with a fresh design and prints its editorNumber (Windows: the user clicks "Create new 3D design").
+  app with a fresh design and returns its editor number and project ID. The MCP equivalent is `layerling_new_project`.
 
 ## 5. Finish with a guide for the user
 
