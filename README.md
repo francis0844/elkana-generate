@@ -34,9 +34,11 @@ Or let your AI do it. Open any of the apps below and say:
 ## Click-free Layerling projects
 
 After approving a new design, Codex or Claude Code can call `layerling_new_project` to launch Layerling
-and create the project. The tool returns the editor number and project ID. An Elkana revision continues
+and create one project per call. The tool returns the editor number and project ID. An Elkana revision continues
 in the existing project. macOS uses Elkana's native Layerling launcher. Windows and Linux open a
 Layerling app window with a compatible browser, or use the default browser when needed.
+On Windows, the Start menu, desktop and MCP tool use the same launcher. Keep one Layerling server
+active for that address. The Windows launcher rejects overlapping project creation requests.
 
 On another device, download the latest repository and rerun the **full installer** above. Restart
 your AI client so it discovers the tool. A skill-only install or `--apps-only` does not update the launch

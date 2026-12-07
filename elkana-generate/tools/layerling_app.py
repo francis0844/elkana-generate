@@ -47,6 +47,26 @@ def start_app(query=""):
 
 
 def new_project(timeout=50):
+    if not WINDOWS:
+        return _new_project(timeout)
+    import msvcrt
+
+    # A CLI call and an MCP call can run in different processes.
+    lock_path = HOME / "layerling-project-launch.lock"
+    with lock_path.open("a+b") as launch_lock:
+        launch_lock.seek(0)
+        try:
+            msvcrt.locking(launch_lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as error:
+            raise RuntimeError("Layerling is already creating a project. Wait for the current launch.") from error
+        try:
+            return _new_project(timeout)
+        finally:
+            launch_lock.seek(0)
+            msvcrt.locking(launch_lock.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def _new_project(timeout):
     paths = CFG["paths"]
     url = os.environ.get("LAYERLING_URL") or paths.get("layerling_url") or "http://127.0.0.1:3000"
     endpoint = urlsplit(url)

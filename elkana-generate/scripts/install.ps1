@@ -202,6 +202,13 @@ if ($Check) {
   if (Test-Path $StartMenu) { Ok "Layerling app shortcut" } else { Miss "Layerling app shortcut" }
 }
 elseif ($LDir) {
+  # Retain the previous browser order so projects stay in the same browser profile.
+  $preferred = 'edge'
+  $fallback = 'chrome'
+  if ((Test-Path $AppVbs) -and (Select-String -LiteralPath $AppVbs -Pattern '^If fs\.FileExists\(chrome\) Then' -Quiet)) {
+    $preferred = 'chrome'
+    $fallback = 'edge'
+  }
   $vbs = @"
 ' Opens the local Layerling in its own window; starts the server first if it isn't running.
 Function IsUp()
@@ -223,10 +230,10 @@ target = "$Url/"
 If WScript.Arguments.Count > 0 Then target = target & WScript.Arguments(0)
 chrome = sh.ExpandEnvironmentStrings("%ProgramFiles%") & "\Google\Chrome\Application\chrome.exe"
 edge = sh.ExpandEnvironmentStrings("%ProgramFiles(x86)%") & "\Microsoft\Edge\Application\msedge.exe"
-If fs.FileExists(chrome) Then
-  sh.Run Chr(34) & chrome & Chr(34) & " --app=" & Chr(34) & target & Chr(34), 1, False
-ElseIf fs.FileExists(edge) Then
-  sh.Run Chr(34) & edge & Chr(34) & " --app=" & Chr(34) & target & Chr(34), 1, False
+If fs.FileExists($preferred) Then
+  sh.Run Chr(34) & $preferred & Chr(34) & " --app=" & Chr(34) & target & Chr(34), 1, False
+ElseIf fs.FileExists($fallback) Then
+  sh.Run Chr(34) & $fallback & Chr(34) & " --app=" & Chr(34) & target & Chr(34), 1, False
 Else
   sh.Run """" & target & """", 1, False
 End If
@@ -234,7 +241,6 @@ End If
   Set-Content -Encoding ASCII $AppVbs $vbs
   $ws = New-Object -ComObject WScript.Shell
   foreach ($lnk in @($StartMenu, (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Layerling.lnk'))) {
-    if (Test-Path $lnk) { continue }
     $sc = $ws.CreateShortcut($lnk); $sc.TargetPath = "$env:WINDIR\System32\wscript.exe"; $sc.Arguments = "`"$AppVbs`""
     $ico = Join-Path $LDir 'apps\web\public\favicon.ico'; if (Test-Path $ico) { $sc.IconLocation = $ico }
     $sc.Save()
@@ -257,7 +263,7 @@ set LAYERLING_MCP_OPEN_EDITOR=0
   Done "MCP launcher $Wrap"
 }
 # ---------- 10. The skill + the connector in every AI app (Claude, Codex, Cursor, Gemini, VS Code, ...) ----------
-$RPy = if (Test-Path $VPy) { @($VPy) } elseif ($Py) { @($Py) } else { $null }
+$RPy = @(if (Test-Path $VPy) { $VPy } elseif ($Py) { $Py })
 if ($RPy) {
   $rargs = @($RPy | Select-Object -Skip 1) + @((Join-Path $SkillDir 'scripts\register_clients.py'), '--skill', $SkillDir)
   if ($Check) { $rargs += '--check' }

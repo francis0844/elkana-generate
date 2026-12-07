@@ -12,7 +12,7 @@ Cursor, Gemini CLI, Windsurf, VS Code Copilot, OpenCode):
 | Tools `~/.elkana/tools` | scad.py, check.py, render.py, slice.py, make_3mf.py, product.py, lyl.py, layerling_app.py, cad.py, elkana_config.py |
 | Layerling in `~/layerling` | local copy of the Layerling editor, built for production |
 | Layerling server at login | macOS LaunchAgent `com.elkana.layerling`; Windows Startup shortcut; Linux systemd user service `elkana-layerling` |
-| "Layerling" app | macOS `~/Applications/Layerling.app`, a native window built with swiftc (one window; `layerling_new_project` opens designs in it); Windows Start menu + desktop shortcut (an Edge/Chrome app window) |
+| "Layerling" app | macOS `~/Applications/Layerling.app`, a native window built with swiftc (one window; `layerling_new_project` opens designs in it); Windows Start menu and desktop shortcuts to the same app launcher (Edge or Chrome) |
 | MCP connector `layerling` + the skills | `scripts/register_clients.py` adds the connector and the skills (`elkana-generate`, Layerling's `layerling-mcp-skill`) to every AI app it finds: Claude Code, Claude desktop (connector + an upload zip), Codex, Cursor, Gemini CLI, Windsurf, VS Code Copilot, OpenCode, `~/.agents/skills`. Token kept in a private file |
 | Settings `~/.elkana/config.json` | printer, nozzle, bed, materials, filaments, clearances, workspace, folder structure, tool paths |
 
@@ -103,6 +103,11 @@ Tell them, briefly and only what applies:
 6. Where their designs and settings live, and that running install again updates everything.
 
 ## Troubleshooting
+
+- Two Layerling launchers on Windows: the Elkana Start menu and desktop shortcuts should point to
+  `%USERPROFILE%\.elkana\bin\layerling-app.vbs`. Keep one server active on the configured address.
+  If an older standalone task also starts Layerling there, verify which server is active before
+  disabling its duplicate startup entry. Keep existing project files and browser profiles.
 
 - Layerling not answering: macOS `launchctl kickstart -k gui/$(id -u)/com.elkana.layerling`, logs in
   `~/Library/Logs/Layerling/`; Windows run `wscript "%USERPROFILE%\.elkana\bin\layerling-server.vbs"`, log in
