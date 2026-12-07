@@ -9,12 +9,13 @@ watches every shape appear and can edit by hand afterwards. Layerling's own skil
 ## Connecting
 
 1. **Use the Layerling app.** After preview approval, call `layerling_new_project` once for a genuinely
-   new design. It launches Layerling and returns the `editorNumber` and `projectId`.
+   new design. It creates it in the open editor and returns its existing `editorNumber` and the new
+   `projectId`. With multiple windows, pass the intended `editorNumber` if it is available. The
+   launcher is only needed when there is no connected editor.
    Use one Layerling server and the same app launcher throughout. On Windows, the Start menu, desktop
    and MCP tool share a launcher. Windows serializes project creation across CLI and MCP processes.
    If MCP tools are unavailable, use `<python> <tools>/layerling_app.py new` once.
-   For a revision, use the same
-   project from the app's Designs list and get its editor number and project ID with `layerling_list_editors`.
+   For a revision, use the same project from the app's Designs list and get its editor number and project ID with `layerling_list_editors`.
    Use `layerling_app.py show` to bring the app forward. Follow `generate.md`, section 6, for revisions.
    Open the existing entry using the app's Designs list even when it is absent from the live editors.
    `layerling_open_project` imports a separate app entry. Use it only if you have confirmed that the

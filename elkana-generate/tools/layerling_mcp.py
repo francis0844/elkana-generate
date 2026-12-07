@@ -10,11 +10,16 @@ from layerling_app import new_project
 NEW_PROJECT = {
     "name": "layerling_new_project",
     "description": (
-        "Launch the local Layerling app and create one new design. Returns its editorNumber "
+        "Create one new design in the current Layerling editor, launching the app if no editor is open. "
+        "Returns its editorNumber "
         "and projectId for subsequent tools. Use only after approval for a new design. "
         "For revisions, target the existing project."
     ),
-    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    "inputSchema": {
+        "type": "object",
+        "properties": {"editorNumber": {"type": "integer", "description": "Existing editor window to reuse."}},
+        "additionalProperties": False,
+    },
 }
 
 
@@ -45,12 +50,16 @@ def serve(upstream_command):
 
     def launch(request_id, arguments):
         try:
-            if arguments:
-                raise ValueError("layerling_new_project takes no arguments.")
+            arguments = {} if arguments is None else arguments
+            if not isinstance(arguments, dict) or arguments.keys() - {"editorNumber"}:
+                raise ValueError("layerling_new_project only accepts an optional editorNumber.")
+            editor_number = arguments.get("editorNumber")
+            if "editorNumber" in arguments and type(editor_number) is not int:
+                raise ValueError("editorNumber must be an integer.")
             if not launch_lock.acquire(blocking=False):
                 raise RuntimeError("Layerling is already opening a new project. Wait for the first call.")
             try:
-                editor = new_project()
+                editor = new_project(editor_number=editor_number)
             finally:
                 launch_lock.release()
             content = {"editor": editor, "editorNumber": editor["editorNumber"], "projectId": editor["projectId"]}

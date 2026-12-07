@@ -1,4 +1,6 @@
 """Open Layerling and identify the editor without clicking through the interface."""
+import argparse
+import base64
 import json
 import os
 import pathlib
@@ -46,9 +48,9 @@ def start_app(query=""):
         )
 
 
-def new_project(timeout=50):
+def new_project(timeout=50, editor_number=None):
     if not WINDOWS:
-        return _new_project(timeout)
+        return _new_project(timeout, editor_number)
     import msvcrt
 
     # A CLI call and an MCP call can run in different processes.
@@ -60,13 +62,13 @@ def new_project(timeout=50):
         except OSError as error:
             raise RuntimeError("Layerling is already creating a project. Wait for the current launch.") from error
         try:
-            return _new_project(timeout)
+            return _new_project(timeout, editor_number)
         finally:
             launch_lock.seek(0)
             msvcrt.locking(launch_lock.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def _new_project(timeout):
+def _new_project(timeout, editor_number):
     paths = CFG["paths"]
     url = os.environ.get("LAYERLING_URL") or paths.get("layerling_url") or "http://127.0.0.1:3000"
     endpoint = urlsplit(url)
@@ -88,20 +90,27 @@ def _new_project(timeout):
         except (URLError, TimeoutError):
             return []
 
-    app = native_app() if MAC else None
-    supports_marker = not MAC or bool(
-        app and plistlib.loads((app / "Contents/Info.plist").read_bytes()).get("ElkanaLaunchMarker")
-    )
-    before = {editor["projectId"] for editor in editors() if editor.get("projectId")}
+    current = editors()
+    target = select_editor(current, editor_number)
+    before = {editor["projectId"] for editor in current if editor.get("projectId")}
     marker = uuid.uuid4().hex
-    start_app("?" + urlencode({"editor": "1", "elkanaLaunch": marker}))
     deadline = time.monotonic() + timeout
+    supports_marker = True
+    if target:
+        open_blank_project(request, target, min(timeout, 35))
+    else:
+        app = native_app() if MAC else None
+        supports_marker = not MAC or bool(
+            app and plistlib.loads((app / "Contents/Info.plist").read_bytes()).get("ElkanaLaunchMarker")
+        )
+        start_app("?" + urlencode({"editor": "1", "elkanaLaunch": marker}))
     while time.monotonic() < deadline:
-        fresh = [
-            editor for editor in editors()
-            if editor.get("projectId") and editor["projectId"] not in before
-            and (not supports_marker or parse_qs(urlsplit(editor.get("url") or "").query).get("elkanaLaunch") == [marker])
-        ]
+        fresh = [editor for editor in editors() if editor.get("projectId") not in before and editor.get("projectId")]
+        if target:
+            fresh = [editor for editor in fresh if editor["editorNumber"] == target["editorNumber"]]
+        elif supports_marker:
+            fresh = [editor for editor in fresh
+                     if parse_qs(urlsplit(editor.get("url") or "").query).get("elkanaLaunch") == [marker]]
         if len(fresh) == 1:
             return fresh[0]
         if len(fresh) > 1:
@@ -112,16 +121,65 @@ def _new_project(timeout):
     )
 
 
+def select_editor(editors, editor_number):
+    if editor_number is not None:
+        for editor in editors:
+            if editor["editorNumber"] == editor_number:
+                return editor
+        raise RuntimeError(f"Layerling editor {editor_number} is no longer connected.")
+    if len(editors) <= 1:
+        return editors[0] if editors else None
+    focused = [editor for editor in editors if editor.get("focused")]
+    if len(focused) == 1:
+        return focused[0]
+    raise RuntimeError("Several Layerling editors are open. Specify editorNumber to choose the window to reuse.")
+
+
+def open_blank_project(bridge, editor, timeout):
+    # Use Layerling's own import-as-new action with an empty supported project document.
+    # This switches the current editor while preserving its previous design.
+    blank = {
+        "schema": "com.layerling.project",
+        "formatVersion": 0,
+        "project": {"name": "New design"},
+        "shapes": [],
+    }
+    command = {
+        "type": "command",
+        "editorNumber": editor["editorNumber"],
+        "action": "open_project",
+        "params": {
+            "fileName": "New design.lyl",
+            "base64": base64.b64encode(json.dumps(blank).encode()).decode("ascii"),
+        },
+        "timeoutMs": int(timeout * 1000),
+    }
+    request = Request(
+        bridge.full_url,
+        data=json.dumps(command).encode(),
+        headers=dict(bridge.header_items(), **{"Content-Type": "application/json"}),
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=timeout + 2) as response:
+            result = json.load(response)
+    except (URLError, TimeoutError) as error:
+        raise RuntimeError("The open editor did not confirm project creation. Check Layerling before retrying.") from error
+    if not result.get("ok"):
+        raise RuntimeError(result.get("error") or "The open editor could not create a project.")
+
+
 def main():
-    command = sys.argv[1] if len(sys.argv) > 1 else "show"
-    if command == "show":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("show", "new"), nargs="?", default="show")
+    parser.add_argument("--editor", type=int, help="the open editor number to reuse")
+    args = parser.parse_args()
+    if args.command == "show":
         start_app()
         result = call("list_editors")
-    elif command == "new":
-        editor = new_project()
-        result = {"editor": editor, "editorNumber": editor["editorNumber"], "projectId": editor["projectId"]}
     else:
-        raise SystemExit("Usage: layerling_app.py [show|new]")
+        editor = new_project(editor_number=args.editor)
+        result = {"editor": editor, "editorNumber": editor["editorNumber"], "projectId": editor["projectId"]}
     print(json.dumps(result, indent=1))
 
 
