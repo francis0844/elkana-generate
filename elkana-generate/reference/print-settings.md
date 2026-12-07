@@ -31,7 +31,7 @@ settings in the report, so the user can set them in their slicer.
 | `walls` | wall loops | `wall_loops` |
 | `infill`, `infill_pattern` | %, grid / gyroid / cubic / crosshatch / honeycomb / lightning ... | `sparse_infill_density`, `sparse_infill_pattern` |
 | `top_layers`, `bottom_layers` | shell layers | `top_shell_layers`, `bottom_shell_layers` |
-| `supports` | true only when unavoidable (tree supports) | `enable_support`, `support_type` |
+| `supports` | true for necessary support (tree supports) | `enable_support`, `support_type` |
 | `brim` | true for tall thin parts, small footprints, warp-prone corners | `brim_type` |
 | `ironing` | true for a flat top surface that shows | `ironing_type` |
 | `plate` | textured / smooth / cool / engineering | the bed type |
@@ -52,7 +52,9 @@ Leave out what should stay at the printer's profile default.
   40 %+ only for small, highly loaded parts. Pattern: gyroid (strong in all directions, good for PETG),
   grid/crosshatch (fast, fine for boxes), lightning (cosmetic parts only, saves the most filament).
 - **Top/bottom layers**: 5/4 at 0.2 mm (enough for a closed top over low infill); more for watertight parts.
-- **Supports**: off unless the design needs one (rule 3); say where.
+- **Supports**: start off. Enable removable supports where needed for a reliable one-piece print or to
+  preserve strength or function (rule 3). In the slicer preview, verify they reach the intended areas and
+  can be removed. Report where and why they are used.
 - **Brim**: on for a footprint under ~10 × 10 mm, tall parts (height > 3× the base), or ABS/ASA corners.
 - **Ironing**: only for a visible flat top (lids, plaques); it adds time.
 - **Plate**: the user's (`printer.plate`); textured PEI hides first-layer marks, PETG needs glue on smooth.

@@ -57,8 +57,9 @@ Not sure? Run plain `/elkana-generate` and take the recommendation.
 - **Saved where you want**: every file goes into your chosen folders automatically (see `structure`).
 - **Least filament, full strength**: walls sized to the load, open frames instead of solid slabs, strong parts
   kept solid; the saving is reported.
-- **No supports** where at all possible (smart orientation, 45° chamfers, teardrop holes, short bridges);
-  if one is unavoidable you're told where and why.
+- **One piece by default**. The skill uses removable supports where needed and explains where and why.
+- **Printed joints for necessary splits**. Snug, retained dovetails, locking snaps and printed bolts keep
+  the assembly secure. Drawer hardware and wall-mounting screws are allowed where needed.
 - **Print orientation**: STLs come ready to print.
 - **Colours**: a recommended main colour + accent, chosen only from the spools you have (see `filament`),
   with the reason.

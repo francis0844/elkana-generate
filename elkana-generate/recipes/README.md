@@ -2,7 +2,7 @@
 
 A recipe adds a command such as `/elkana-generate keychain ...` for one kind of object, with the questions,
 proven dimensions and checks that object needs. It builds on `../reference/generate.md` and
-`../reference/design-rules.md`: everything there still applies (ask first, no supports, print orientation,
+`../reference/design-rules.md`: everything there still applies (ask first, one-piece printing, supports where needed, print orientation,
 colours, plates, STL delivery).
 
 ## Add one

@@ -14,9 +14,11 @@ materials, filament brand, clearances. The numbers below assume a 0.4 mm nozzle;
    - Don't model hidden ribs or cells inside flat parts: the slicer's infill hollows solid volume better
      (tested: a ribbed underside used *more* filament than a solid one). Save with visible cut-outs, thinner
      sections or less footprint instead.
-3. **No supports where avoidable.** Pick each part's print orientation and shape features so they print
-   without supports: overhangs ≤ 45°, 45° chamfers under ledges, teardrop or diamond-topped horizontal holes,
-   bridges ≤ ~10 mm. If a support is unavoidable, say where and why.
+3. **One piece by default, with support where needed.** Keep each continuous body in one print when it
+   fits the bed and can print reliably. Use orientation, chamfers, teardrop holes and short bridges to avoid
+   unnecessary support. Use localized, removable supports when they are needed to keep the body in one piece
+   or preserve its strength or function. Never split a body solely to avoid supports. Say where support is
+   needed, why, and how it can be removed.
 4. **Print orientation.** Deliver every part already lying on its print face (flat side down, open side up,
    layer lines across the load, not along it). The user opens the STL and prints.
 5. **Recommend colours, every time, from the user's own filaments.** Name a filament colour for each part,
@@ -28,8 +30,13 @@ materials, filament brand, clearances. The numbers below assume a 0.4 mm nozzle;
    Layerling and in the 3MF.
 6. **As many plates as the design needs.** Never shrink, cramp or compromise a design to fit one plate.
    Split parts over as many plates as it takes, each part in its best orientation with room around it, and
-   say how many plates and what goes on each. A single part bigger than the bed: split it with a strong joint
-   (dovetail, pins, overlap) and say so.
+   say how many plates and what goes on each. If a body must be split, for example because it exceeds the
+   bed, choose a secure all-printed joint such as a snug, retained dovetail, a locking snap, or a printed bolt
+   and nut. Check assembly access, retention, and play under the expected load. Explain the split and joint
+   before preview approval. Split printed pieces must join using printed parts alone. Heat-set brass inserts,
+   metal assembly screws, and other non-printed connectors are excluded from split seams. Functional drawer
+   assemblies can use hardware when needed. Wall-mounting screws can attach the product to the wall.
+   Show any needed drawer or wall-mount hardware in the plan and list it in the assembly instructions.
 7. **Deliver into the user's folders.** One STL per part, in print orientation, plus `preview.png`, in the
    STL folder; the source in the OpenSCAD or Layerling folder; and, when 3MFs are on (root folder set, Bambu
    Lab printer, Bambu Studio installed), one print-ready 3MF in the material agreed for the design, in the
@@ -69,6 +76,8 @@ materials, filament brand, clearances. The numbers below assume a 0.4 mm nozzle;
 - Assemblies: parts don't overlap in their assembled positions, including moving positions (drawer pulled
   out, lid open, hinge turned) (`scad.py` does this from `fit_poses`; for Layerling exports use
   `check.py --fit a.stl b.stl@dx,dy,dz`).
+- For each split seam, check that the printed joint can assemble, stays retained, and has clearance tight
+  enough to limit wobble under the expected load. Distinguish CAD checks from a physically tested fit.
 - Strength-critical features are solid (hinges, threads, clips, load paths).
 - Look at `preview.png` yourself before showing it.
 - Filament: report volume (cm³) or, on a Bambu printer with Bambu Studio installed, real grams and print time

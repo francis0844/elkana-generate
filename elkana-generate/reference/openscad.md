@@ -50,7 +50,8 @@ $fn = 96;
 - `part=<name>` with `placed=false` draws the part in **print orientation on the bed** (rule 4);
   `placed=true` draws it where it sits in the assembly; `pose` moves the moving part.
 - `part="assembly"` shows everything together in colour.
-- Choose orientations with no supports: teardrop horizontal holes, 45° chamfers under ledges, short bridges.
+- Minimize support with print orientation, teardrop horizontal holes, 45° chamfers and short bridges.
+  Keep bodies in one piece where practical and use removable supports where needed (design rule 3).
 - BOSL2 is installed: `include <BOSL2/std.scad>` for `cuboid(rounding=)`, fillets, `threading.scad`
   (printable threads), `screws.scad`, `joiners.scad` (dovetails, snap pins), `hinges.scad`.
 - The user may edit the file or move sliders between turns: re-read it before every edit and keep their changes.

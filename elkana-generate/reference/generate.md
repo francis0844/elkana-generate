@@ -45,6 +45,8 @@ tool) in one short round. Then wait for the answers. When they arrive, continue 
 
 ## 2. Preview for approval
 
+Before previewing, apply the one-piece and printed-joinery rules in `design-rules.md`. If a body needs a
+split, explain why and show how the printed joint assembles. Call out any needed drawer or wall-mount hardware.
 After clarifying the brief, follow the preview workflow in `product.md`. Show the two realistic images
 and ask the user to approve the design or request changes. End the turn at this point. Keep the brief,
 two image paths, and the existing design identity for updates in the conversation so the next turn
@@ -56,8 +58,8 @@ project directories, open a new CAD design, edit geometry, write settings, expor
 On approval, resume with the approved brief and the same two files. For a revision, resume at section 6,
 step 3, using its existing paths.
 
-Parts and how they fit together, each part's print orientation and why it needs no supports, the joint or
-mechanism, and the filament-saving idea. Name the design (`snake_case_name`) and get its folders:
+Describe the parts and how they fit together, each part's print orientation, where supports are needed and
+why, the joint or mechanism, and the filament-saving idea. Name the design (`snake_case_name`) and get its folders:
 `<python> <tools>/elkana_config.py paths <name> --make` → `scad`, `stl_dir`, `preview`, `layerling`,
 `threemf_dir`, `print_settings`, `threemf_enabled`, `product_dir`, `product_json`, `product_zip`.
 Use exactly these paths for every file. If the source path already belongs to a design, resolve
@@ -116,8 +118,8 @@ including plain requests like "make the lid 3 mm taller." From a new chat, use
    without `--make` to look up candidates. Check that the source actually exists, and use the original
    locations if the configured root has since changed. If the target is missing or several sources could
    match, ask for the exact design. Avoid picking by recency or the currently open editor alone.
-2. **Preview the proposed update.** Clarify the changes, use the current design as a read-only
-   reference and show the two realistic previews of the updated design. Follow section 2 and
+2. **Preview the proposed update.** Clarify the changes and apply the one-piece and printed-joinery
+   rules in `design-rules.md`. Use the current design as a read-only reference and show the two realistic previews of the updated design. Follow section 2 and
    `product.md`. Wait for explicit approval before editing the existing project or its outputs.
 3. **Edit the existing source in the original tool.** Read the current source first and preserve hand edits
    outside the requested change. In OpenSCAD, edit the same `.scad` file and retain its Customizer
