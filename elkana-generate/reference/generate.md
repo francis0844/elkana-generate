@@ -47,6 +47,8 @@ tool) in one short round. Then wait for the answers. When they arrive, continue 
 
 Before previewing, apply the one-piece and printed-joinery rules in `design-rules.md`. If a body needs a
 split, explain why and show how the printed joint assembles. Call out any needed drawer or wall-mount hardware.
+For connectors, closures, or moving parts, apply `mechanical.md` and agree on the assembly path,
+retention, and finger access before preview approval.
 After clarifying the brief, follow the preview workflow in `product.md`. Show the two realistic images
 and ask the user to approve the design or request changes. End the turn at this point. Keep the brief,
 two image paths, and the existing design identity for updates in the conversation so the next turn
@@ -77,7 +79,8 @@ Build in visible steps: main body first, then cuts/holes, then details and edge 
 
 ## 4. Check (design-rules.md, "Verify")
 
-Run the checks, fix what fails, and review the technical CAD preview privately. Check that the model
+Run the checks, fix what fails, and review the technical CAD preview privately.
+For mechanical parts, verify the final exported parts and slicer project against `mechanical.md`. Check that the model
 matches the approved concept. If a functional or printability constraint materially changes what was
 approved, explain the change and get approval before proceeding with that change.
 
@@ -119,7 +122,8 @@ including plain requests like "make the lid 3 mm taller." From a new chat, use
    locations if the configured root has since changed. If the target is missing or several sources could
    match, ask for the exact design. Avoid picking by recency or the currently open editor alone.
 2. **Preview the proposed update.** Clarify the changes and apply the one-piece and printed-joinery
-   rules in `design-rules.md`. Use the current design as a read-only reference and show the two realistic previews of the updated design. Follow section 2 and
+   rules in `design-rules.md`. For mechanical revisions, apply `mechanical.md` from the brief through
+   final export checks. Use the current design as a read-only reference and show the two realistic previews of the updated design. Follow section 2 and
    `product.md`. Wait for explicit approval before editing the existing project or its outputs.
 3. **Edit the existing source in the original tool.** Read the current source first and preserve hand edits
    outside the requested change. In OpenSCAD, edit the same `.scad` file and retain its Customizer

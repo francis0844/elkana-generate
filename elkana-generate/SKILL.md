@@ -40,6 +40,7 @@ For a new model, the rest of the words describe what to make. For `update`, use
 target is clear from the chat. If the design or requested change is missing, ask for the missing detail.
 
 Always read `reference/design-rules.md` before designing anything: it holds the rules every model follows.
+For connectors, moving parts and closures, also read `reference/mechanical.md`.
 For the 3MF and its print settings read `reference/print-settings.md`; for colours, the user's filaments
 (`elkana_config.py filament`, see `reference/filament.md`); for the product info (shop text, pictures,
 zip) read `reference/product.md`. Reuse the approved preview pair as the product images.

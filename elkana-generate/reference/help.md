@@ -60,6 +60,8 @@ Not sure? Run plain `/elkana-generate` and take the recommendation.
 - **One piece by default**. The skill uses removable supports where needed and explains where and why.
 - **Printed joints for necessary splits**. Snug, retained dovetails, locking snaps and printed bolts keep
   the assembly secure. Drawer hardware and wall-mounting screws are allowed where needed.
+- **Mechanical parts** use dry assembly by default, with snug closures and accessible grips.
+  The skill checks assembly, retention and motion, and provides a small test print for unproven critical fits.
 - **Print orientation**: STLs come ready to print.
 - **Colours**: a recommended main colour + accent, chosen only from the spools you have (see `filament`),
   with the reason.

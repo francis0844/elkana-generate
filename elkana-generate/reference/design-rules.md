@@ -52,6 +52,11 @@ materials, filament brand, clearances. The numbers below assume a 0.4 mm nozzle;
     angle (`product.md`). Skip packaging when `shop.product_info` is false. Preview approval still
     applies to CAD creation and updates.
 
+## Mechanical parts
+
+Use the dry-assembly, retention, finger-access, and fit checks in `mechanical.md` for any mating
+parts, moving parts, or closures, including revisions.
+
 ## Rules of thumb (0.4 mm nozzle)
 
 - Walls ≥ 1.6 mm (4 lines) for boxes, ≥ 2 mm for structural parts; 3 wall loops for PETG parts that take load.
