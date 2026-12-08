@@ -25,20 +25,53 @@ Keep the cutter off the print plates and out of the print STLs.
 Check the exported cavity against the cutter. Its lower pocket spans 15.614 × 15.556 mm, its
 narrow seat spans 13.932 × 13.931 mm, and its upper keycap recess spans 20.300 × 20.297 mm.
 The upper recess starts 8.117 mm above the cavity floor and extends another 7.639 mm to the rim.
-Preserve the stepped and sloped surfaces. The recess defines clearance for the user's physical
-keycap. A replacement printed cap would also need its stem interface. Keep artwork clear of
-the recess throughout travel and leave room for the user's thumb.
+Preserve the stepped and sloped surfaces. The upper recess is the pocket that the full printed
+keycap travels in (see below). Keep artwork clear of the pocket throughout travel and leave
+room for the user's thumb.
+
+In the print-tested Toothless reference body the letter pockets are full 20.30 × 20.30 mm
+squares on a 22 mm pitch, leaving 1.7 mm walls between them. The motif pocket follows the
+motif's silhouette (the Toothless head, 31.3 × 35.8 mm) from the top of the switch seat to the
+rim, with the same switch seat centred beneath it. Use a 22 mm pitch by default and keep at
+least 1.6 mm of wall between pockets in curved, diagonal or staggered layouts.
+
+## Standard keycap: a full cap
+
+Every key, letters and motif alike, gets a **full keycap**: a solid cap that fills its pocket
+outline, with the letter shown on its top face. Never cut the cap itself into the shape of the
+letter. Build each cap from these editable defaults:
+
+- **Outline:** the pocket outline offset inward by 0.5 mm per side, keeping the pocket's corner
+  radii. Letter caps are therefore 19.3 × 19.3 mm in the 20.3 mm pocket. The motif cap is the
+  motif silhouette offset the same way, and its pocket is that silhouette plus 0.5 mm per side,
+  never smaller than the 20.3 mm square recess.
+- **Height and travel:** keep the cross-stem interface at the height already used for the
+  print-tested switch. At rest the cap's lowest edge stays at least 4.5 mm above the recess floor
+  (4 mm of switch travel plus 0.5 mm). The top face stands 2.5–3 mm above the rim at rest.
+- **Body:** a flat or gently dished top 1.6–2 mm thick with 1.6 mm side walls, hollow underneath
+  so it clears the switch housing at full travel. The stem boss joins the underside of the top.
+  Chamfer the top edge 0.4–0.6 mm. Use a chamfer, not a fillet, because the top face prints on
+  the plate.
+- **Legend:** inlay the letter flush into the top face, 0.6 mm deep (3 layers at 0.2 mm), in a
+  contrasting colour as a touching volume in the same slicer object. Make it as large as the top
+  allows with at least 1.5 mm of margin, and keep strokes and gaps at least 0.8 mm wide. Accents
+  stay on their letter's cap.
+- **Motif detail:** show it as inlaid colour regions on the full silhouette cap. Shallow relief up
+  to 1.2 mm is allowed only when the user asks for a raised motif.
+- **Print orientation:** print caps face down on the plate, with the stem and its cross opening
+  pointing up, so they need no supports and the legend gets the smooth plate finish. A cap with
+  requested raised relief prints upright, with plate-only supports under the walls.
 
 ## Compose the design
 
 Use one independent switch and moving keycap for **each letter occurrence**, plus a separate
 switch and moving cap for the primary theme motif. Keep accents with their letter and spaces
 as layout gaps. For MJade with Luffy's hat, provide six switches: M, J, a, d, e and the hat.
-The hat itself depresses. A decorative rope may visually link the composition but must clear
-every moving cap. Give each letter a readable face that travels with its cap.
+The hat-shaped full cap itself depresses. A decorative rope may visually link the composition but must clear
+every moving cap. Each letter sits as a flush inlaid legend on its own full cap.
 
 Use at most three distinct filament colors across the entire clicker, including the body,
-letter faces, cap carriers, motif and details. Reuse colors and represent extra detail with
+caps, inlaid legends, motif and details. Reuse colors and represent extra detail with
 relief or texture. Keep the same palette in the Layerling assembly, print settings and 3MF.
 Use the requested arrangement or pick a playful horizontal, curved, diagonal or compact
 layout that gives every key clearance. Carry forward earlier choices that still fit the brief.
@@ -51,8 +84,8 @@ painted surfaces or touching material volumes in the same slicer object. Export 
 physical part. Avoid loose cosmetic trim, glue, and separate color jobs. Verify object count,
 filament assignments and actual tool changes in the sliced project.
 
-Give each key a sculpted touch surface based on the reference or theme: for example a beveled,
-letter-shaped crown on a compact saddle. Model tactile relief into the base perimeter, such as
+Give each full cap a clean touch surface: a flat or gently dished top with a small chamfered
+edge and the flush legend. Model tactile relief into the base perimeter, such as
 shallow rounded ribs. Keep the socket, stem, moving and bottom mating surfaces clear. Check the
 texture and profiles at actual print resolution, plus each cap's clearance at full travel.
 
@@ -60,7 +93,7 @@ texture and profiles at actual print resolution, plus each cap's clearance at fu
 
 Once the name and theme are known, bring the Layerling app forward and follow
 `../reference/layerling.md` for connecting, saving and exporting. Start directly in
-the live editor. Show the base, switch seats, sculpted letter caps and moving motif
+the live editor. Show the base, switch seats, full letter caps and the full motif cap
 as they are built. Use one project and save its editable `.lyl` file.
 
 For revisions, reopen the same Layerling design and verify its project ID. If the clicker
@@ -78,6 +111,10 @@ Keep the assembled view on a named reference plate and export only the print pla
   removing it for service. Check each key pressed alone with adjacent caps at rest, and adjacent keys pressed together. Reserve space for the cap skirt and thumb from rest to full depression.
   Keep letters, decoration, walls and support material clear of that swept space. Check that pulling
   the cap will not release the switch carrier. Prefer a one-piece printed body and dry assembly.
+- Check every full cap against its pocket: 0.5 mm per side all round at rest and at full travel,
+  a lowest edge at least 0.5 mm above the recess floor when fully pressed, and no contact with
+  neighbouring caps or the rim. Check that each legend is flush, fills the top with at least
+  1.5 mm of margin and that each cap is laid face down on the print plate.
 - Check the smallest strokes, counters and motif connections at the configured nozzle width in the
   sliced preview. Inspect the final STL seat and surrounding features against the reference cutter or alternate hardware dimensions.
   For an untested interface, include a small seat coupon cut from the final geometry in the same
