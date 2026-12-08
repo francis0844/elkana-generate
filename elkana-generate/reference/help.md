@@ -26,6 +26,7 @@ In **Claude Code** type them as shown. In **Codex** write `$elkana-generate` ins
 | `/elkana-generate update <design name or source path> <changes>` | Revise that design in place, including from a new conversation. |
 | `/elkana-generate structure` | Choose one folder for all your files. It's organized into `OpenSCAD`, `STL`, `Layerling`, `3MF` and `Product` subfolders, with a subfolder per design in each. Run it again any time to see or change it. |
 | `/elkana-generate filament` | Tell it which filament spools you have (material + colour). From then on the AI suggests and uses only those colours. Run it again whenever you buy or use up a spool: it updates the list. |
+| `/elkana-generate clicker [brief]` | Give the name, then the theme. Choose a playful layout built around your switch and keycap and approve two views before CAD and print-file delivery. |
 | `/elkana-generate help` | This guide. |
 
 Examples:

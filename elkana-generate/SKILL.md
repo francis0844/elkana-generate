@@ -1,7 +1,7 @@
 ---
 name: elkana-generate
-description: Design 3D-printable models (STL files) from a plain description, built live in OpenSCAD or Layerling, checked for fit, supports and filament use, and delivered in print orientation for the user's own printer, with a print-ready 3MF and product info for selling it (description, size, print hours, grams, category, two realistic product photos, zipped). Subcommands - install (sets up OpenSCAD, BOSL2, Layerling, the MCP connector and the check tools on macOS, Windows or Linux, for Claude Code, Codex, Cursor, Gemini CLI, Windsurf, VS Code Copilot and OpenCode), structure (one folder for everything, organized into OpenSCAD, STL, Layerling, 3MF and Product subfolders), filament (record the filaments the user owns; only those colours are used), help (full guide), update (revise an existing design in place), layerling / openscad (choose the tool). Use whenever the user wants to create, design, model or remix something to 3D print, or types /elkana-generate or $elkana-generate.
-argument-hint: "[install | structure | filament | help | update | layerling | openscad] [design name or path] [request]"
+description: Design 3D-printable models (STL files) from a plain description, built live in OpenSCAD or Layerling, checked for fit, supports and filament use, and delivered in print orientation for the user's own printer, with a print-ready 3MF and product info for selling it (description, size, print hours, grams, category, two realistic product photos, zipped). Subcommands - clicker (personalized themed mechanical switch clicker), install (sets up OpenSCAD, BOSL2, Layerling, the MCP connector and the check tools on macOS, Windows or Linux, for Claude Code, Codex, Cursor, Gemini CLI, Windsurf, VS Code Copilot and OpenCode), structure (one folder for everything, organized into OpenSCAD, STL, Layerling, 3MF and Product subfolders), filament (record the filaments the user owns; only those colours are used), help (full guide), update (revise an existing design in place), layerling / openscad (choose the tool). Use whenever the user wants to create, design, model or remix something to 3D print, or types /elkana-generate or $elkana-generate.
+argument-hint: "[install | structure | filament | help | update | clicker | layerling | openscad] [design name or path] [request]"
 ---
 
 # elkana-generate
@@ -25,6 +25,7 @@ Reference paths are relative to this skill's folder.
 
 | First word | What to do | Read |
 |---|---|---|
+| `clicker` | Create a themed mechanical clicker with a personalized name and a fitted switch and keycap | `recipes/clicker.md` |
 | `install` | Set up or repair everything on this computer, ask the printer questions, then guide the user | `reference/install.md` |
 | `structure` | Choose the one folder for all files (subfolders OpenSCAD, STL, Layerling, 3MF, Product) | `reference/structure.md` |
 | `filament` | Set or update the filaments the user has (the only colours the AI may use) | `reference/filament.md` |
