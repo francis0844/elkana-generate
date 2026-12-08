@@ -7,15 +7,15 @@ argument-hint: "[install | structure | filament | help | update | clicker | laye
 # elkana-generate
 
 Turns "I need a ..." into print-ready STL files. Ask the design questions, then show two photorealistic
-concept previews and wait for explicit approval before creating or editing the CAD model. This applies
-to new designs, the `update` command and same-chat revisions, in every AI client. Use
+concept previews and wait for explicit approval before creating or editing the CAD model. Clickers and their revisions follow the live Layerling workflow in `recipes/clicker.md`, skip AI images and begin CAD directly. The two-image approval workflow applies
+to other new designs, the `update` command and same-chat revisions, in every AI client. Use
 `reference/product.md` for the two-image budget and preview review. After approval, build and check the
 model in OpenSCAD or Layerling and deliver the print-ready files.
 
 ## Route the request
 
 A follow-up that changes a design already built in this conversation uses the **update** workflow
-automatically. Keep the original design name, CAD tool, source path and output paths. Carry those details
+automatically. For clicker revisions, follow the Layerling project rules in `recipes/clicker.md`. For other revisions, keep the original design name, CAD tool, source path and output paths. Carry those details
 forward in the chat after each build. Use the new-model workflow only when the user requests a new
 design, copy or variant.
 
@@ -25,7 +25,7 @@ Reference paths are relative to this skill's folder.
 
 | First word | What to do | Read |
 |---|---|---|
-| `clicker` | Create a themed mechanical clicker with a personalized name and a fitted switch and keycap | `recipes/clicker.md` |
+| `clicker` | Create a themed mechanical clicker with a switch for each letter and the theme motif, up to three colors, directly in live Layerling | `recipes/clicker.md` |
 | `install` | Set up or repair everything on this computer, ask the printer questions, then guide the user | `reference/install.md` |
 | `structure` | Choose the one folder for all files (subfolders OpenSCAD, STL, Layerling, 3MF, Product) | `reference/structure.md` |
 | `filament` | Set or update the filaments the user has (the only colours the AI may use) | `reference/filament.md` |

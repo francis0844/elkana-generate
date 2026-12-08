@@ -1,9 +1,8 @@
 # Personalized mechanical clicker
 
-Use this recipe for `$elkana-generate clicker [brief]`. Follow the normal generation workflow in
-`../reference/generate.md`, including design rules, mechanical fit checks, available filament,
-preview approval and print delivery. Treat reference meshes as visual or dimensional references.
-An STL alone does not identify a switch standard, print settings, or filament colors.
+Use this recipe for `$elkana-generate clicker [brief]`. For new clickers and clicker revisions, use the live Layerling editor.
+Skip AI image generation and the generic two-image approval step, including during packaging.
+Follow the shared mechanical checks, filament settings and print delivery workflow.
 
 ## Start with the person and theme
 
@@ -11,14 +10,13 @@ An STL alone does not identify a switch standard, print settings, or filament co
    spaces, punctuation and accents. Check that the chosen font renders every character.
 2. Then ask “What theme would you like?” Accept any user-specified theme. For a broad theme such
    as Pokémon, Naruto, NBA or One Piece, invite a favorite character, team, symbol or color.
-   Carry forward answers already supplied, including a preferred layout or CAD tool.
+   Carry forward answers already supplied, including a preferred layout.
 3. Use the user's print-tested Toothless sample fit by default. Assume the same switch and keycap.
    Ask for different hardware measurements only when the user wants to change that interface.
 
 ## Print-tested switch and keycap fit
 
-Use `../templates/clicker_reference_socket_negative.stl` as a subtractive tool in OpenSCAD or
-Layerling. It contains one repeated lettering socket extracted from the printed reference STL.
+Use `../templates/clicker_reference_socket_negative.stl` as a 1:1 imported mesh cutter in Layerling. It contains one repeated lettering socket extracted from the printed reference STL.
 Its cavity floor is at Z=0 and it is centered in XY. Leave 1.883 mm beneath that floor by default.
 Subtract one copy per switch at 1:1 scale in millimetres. Rotate and position the socket to suit
 the layout. Align its top with the rim and extend the top opening through any added decoration.
@@ -33,24 +31,51 @@ the recess throughout travel and leave room for the user's thumb.
 
 ## Compose the design
 
-Suggest two short, distinct layout ideas in words using this person's name and theme. Recommend one
-and let the user choose or combine them. Integrate the motif into the lettering, the outline, or the
-click target itself. For example, weave a dragon tail through the letters with a wing forming the
-backplate, or arc a name over a basketball hoop with the cap as the ball. Consider horizontal, curved,
-diagonal, compact badge and vertical arrangements. The composition and switch location can change
-independently of the orientation used to print the parts. Keep the name readable in the hand and the
-cap reachable with a thumb. Adapt long names by reshaping the layout before thinning the lettering.
+Use one independent switch and moving keycap for **each letter occurrence**, plus a separate
+switch and moving cap for the primary theme motif. Keep accents with their letter and spaces
+as layout gaps. For MJade with Luffy's hat, provide six switches: M, J, a, d, e and the hat.
+The hat itself depresses. A decorative rope may visually link the composition but must clear
+every moving cap. Give each letter a readable face that travels with its cap.
 
-After the brief is settled, show exactly two concept previews of the **same chosen design**, including
-the fitted keycap, per `../reference/product.md`. Wait for approval before creating or editing CAD.
+Use at most three distinct filament colors across the entire clicker, including the body,
+letter faces, cap carriers, motif and details. Reuse colors and represent extra detail with
+relief or texture. Keep the same palette in the Layerling assembly, print settings and 3MF.
+Use the requested arrangement or pick a playful horizontal, curved, diagonal or compact
+layout that gives every key clearance. Carry forward earlier choices that still fit the brief.
+
+## AMS color and surface design
+
+Keep each functional part a single print. For an AMS, deliver one sliced project with at most
+three filament assignments. Represent contrasting features such as a hatband or key legend as
+painted surfaces or touching material volumes in the same slicer object. Export one solid STL per
+physical part. Avoid loose cosmetic trim, glue, and separate color jobs. Verify object count,
+filament assignments and actual tool changes in the sliced project.
+
+Give each key a sculpted touch surface based on the reference or theme: for example a beveled,
+letter-shaped crown on a compact saddle. Model tactile relief into the base perimeter, such as
+shallow rounded ribs. Keep the socket, stem, moving and bottom mating surfaces clear. Check the
+texture and profiles at actual print resolution, plus each cap's clearance at full travel.
+
+## Live preview and build
+
+Once the name and theme are known, bring the Layerling app forward and follow
+`../reference/layerling.md` for connecting, saving and exporting. Start directly in
+the live editor. Show the base, switch seats, sculpted letter caps and moving motif
+as they are built. Use one project and save its editable `.lyl` file.
+
+For revisions, reopen the same Layerling design and verify its project ID. If the clicker
+predates the Layerling workflow and has only an OpenSCAD source, use the existing
+source and meshes as dimensional references. Create its Layerling project once, under
+the original design name, preserve the original files and reuse that project thereafter.
+Keep the assembled view on a named reference plate and export only the print plates.
 
 ## Build and verify
 
-- Build the approved silhouette and lettering around a dimensioned switch seat. Keep the seat, pocket
-  depth, clip ledges and cap clearance independently adjustable in the chosen CAD tool. Provide a
+- Check that the number of seats and separately movable caps matches the letters plus the motif. Keep the seat, pocket
+  depth, clip ledges and cap clearance editable in the Layerling design. Provide a
   continuous rim where the switch clips engage and clearance below for the housing and unbent pins.
 - Check the path for inserting the switch, engaging both clips, seating the keycap on its stem and
-  removing it for service. Reserve space for the cap skirt and thumb from rest to full depression.
+  removing it for service. Check each key pressed alone with adjacent caps at rest, and adjacent keys pressed together. Reserve space for the cap skirt and thumb from rest to full depression.
   Keep letters, decoration, walls and support material clear of that swept space. Check that pulling
   the cap will not release the switch carrier. Prefer a one-piece printed body and dry assembly.
 - Check the smallest strokes, counters and motif connections at the configured nozzle width in the
@@ -58,6 +83,6 @@ the fitted keycap, per `../reference/product.md`. Wait for approval before creat
   For an untested interface, include a small seat coupon cut from the final geometry in the same
   material and print orientation. Ask the user to check clip retention, cap travel and return.
 - Deliver the editable CAD, print-oriented STL for each printed part, configured 3MF and normal
-  product package. List the switch and matching keycap as supplied hardware, with installation steps.
+  product package using `product.py <name> --no-images`. Use the OpenLayerling assembly render for the technical preview. List the switch and keycap quantities and installation steps.
   Keep hardware reference bodies out of print plates and exports. Report which fits were checked
   digitally and which still need the physical switch and cap.
