@@ -26,12 +26,42 @@ watches every shape appear and can edit by hand afterwards. Layerling's own skil
      after a connection loss. Ignore other editors and avoid `layerling_open_editor`, which opens a browser tab.
    - If launching times out or the project ID is still pending, check the editor list and the Designs
      list before retrying. Reuse the project if it was created.
+   - If `layerling_list_editors` is empty or lacks the design while the user says it is open,
+     follow "Reconnecting to an open editor" below before asking the user anything.
 2. If the `layerling_*` tools aren't loaded in this session (the client loads MCP servers only at start, so
    right after install they aren't), use the script client instead, same tools and arguments:
    `<python> <tools>/lyl.py list_editors`, `<python> <tools>/lyl.py create_shape '{"kind":"box",...}' --editor N`,
    or `from lyl import call, use_editor` in a Python script (faster for many steps). Tell the user that
    restarting Claude Code / Codex loads the native tools.
 3. Tool schemas: `layerling_shape_settings` lists every shape kind's settings with units and limits.
+
+### Reconnecting to an open editor
+
+The user's word that a design is open is a fact; never ask them to open or reload it again before
+doing these checks yourself.
+
+1. **Find the editor by project, never by a remembered number.** `editorNumber` changes every time
+   a design is reopened or the app reloads. Record the design's `projectId` and name, and at the
+   start of every session (and after any "No open Layerling editor" error) call
+   `layerling_list_editors` and pick the entry with that `projectId`, else that `projectName`.
+   In scripts use `use_editor(project_id=..., project_name=...)`, not `use_editor(number=...)`.
+2. **Empty list while the app is open: the editor is asleep, not closed.** An editor only appears
+   while it sends heartbeats. A minimized window, the Windows lock screen or browser background
+   throttling stops them and the server drops the editor. `use_editor` already brings the app
+   forward with `layerling_app.py show` and keeps looking for 60 s.
+3. **Check the server yourself.** `GET <LAYERLING_URL>/api/layerling-mcp` (with the bearer token
+   from `~/.elkana/layerling-token`) returns the editors it sees. If the server answers with an
+   empty list, the app is connected but sleeping. If it does not answer, Layerling's server is
+   down: start it with the launcher.
+4. **Wake the bridge.** Open the local Layerling URL (for example `http://127.0.0.1:3000/`) in your
+   own browser tool (the built-in browser pane) and create or open a design there. This
+   reconnected the user's sleeping editor in practice. Then list editors again, select the user's
+   design by `projectId`, and close your own tab. Do all edits in the user's design, never in a
+   copy you opened.
+5. **Only then ask the user,** with what you found (server status, editors seen), to click into the
+   Layerling window. To stop it recurring, suggest adding the Layerling address (for example
+   `127.0.0.1:3000`) to Edge's "Never put these sites to sleep" list (Settings, System and
+   performance) or keeping the window unminimized while the AI works.
 
 ## Workflow
 

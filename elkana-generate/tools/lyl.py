@@ -87,17 +87,65 @@ def call(tool, img=None, **args):
     return out[0] if len(out) == 1 else out
 
 
-def use_editor(project_name=None, number=None):
-    """Send every later call to one editor tab, chosen by project name or editorNumber."""
-    eds = call("list_editors")["editors"]
-    for e in eds:
-        if (number and e["editorNumber"] == number) or (project_name and e.get("projectName") == project_name):
+def _pick(eds, project_id, project_name, number):
+    """Project ID first, then project name, then editorNumber. Editor numbers change every time
+    a design is reopened or the app reloads, so a remembered number alone is never trusted."""
+    for key, want in (("projectId", project_id), ("projectName", project_name), ("editorNumber", number)):
+        if want:
+            hits = [e for e in eds if e.get(key) == want]
+            if hits:
+                return max(hits, key=lambda e: e.get("lastSeen") or 0)
+    if not (project_id or project_name or number) and eds:
+        return eds[0]
+    return None
+
+
+def _bridge_report():
+    """What the local Layerling server itself reports, for a useful error message."""
+    import os
+    import urllib.request
+    base = os.environ.get("LAYERLING_URL") or "http://127.0.0.1:3000"
+    req = urllib.request.Request(base.rstrip("/") + "/api/layerling-mcp")
+    tok = HOME / "layerling-token"
+    if tok.exists():
+        req.add_header("Authorization", "Bearer " + tok.read_text(encoding="utf-8").strip())
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            n = len(json.loads(r.read().decode("utf-8")).get("editors", []))
+        return f"the Layerling server at {base} is running but reports {n} connected editor(s)"
+    except Exception as exc:  # server down, wrong port or token
+        return f"the Layerling server at {base} did not answer ({exc})"
+
+
+def use_editor(project_name=None, number=None, project_id=None, wait=60):
+    """Send every later call to one editor tab, chosen by project ID, project name or editorNumber.
+
+    An editor that is open but asleep (window minimized, behind the lock screen or throttled by
+    the browser) stops sending heartbeats and drops out of list_editors. Before giving up this
+    brings the Layerling app forward once and keeps looking for `wait` seconds."""
+    import time
+    deadline, woke = time.time() + wait, False
+    while True:
+        eds = call("list_editors")["editors"]
+        e = _pick(eds, project_id, project_name, number)
+        if e:
             ED["n"] = e["editorNumber"]
             return e
-    if not project_name and not number and eds:
-        ED["n"] = eds[0]["editorNumber"]
-        return eds[0]
-    raise SystemExit(f"No open Layerling editor {project_name or number or ''}: open a design in the Layerling app.")
+        if time.time() >= deadline:
+            break
+        if not woke:
+            woke = True
+            app = pathlib.Path(__file__).resolve().parent / "layerling_app.py"
+            subprocess.run([sys.executable, str(app), "show"], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=90)
+        time.sleep(3)
+    want = project_id or project_name or number or "any design"
+    seen = ", ".join(f"{x.get('projectName')} (#{x['editorNumber']})" for x in eds) or "none"
+    raise SystemExit(
+        f"No connected Layerling editor for {want}: {_bridge_report()}; editors seen: {seen}. "
+        "If the design is open, click into its window (a sleeping window stops reporting), "
+        "or open the local Layerling URL in the agent's own browser to wake the bridge; "
+        "see reference/layerling.md, 'Reconnecting to an open editor'.")
 
 
 if __name__ == "__main__":
