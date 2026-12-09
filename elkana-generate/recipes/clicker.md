@@ -11,51 +11,60 @@ Follow the shared mechanical checks, filament settings and print delivery workfl
 2. Then ask “What theme would you like?” Accept any user-specified theme. For a broad theme such
    as Pokémon, Naruto, NBA or One Piece, invite a favorite character, team, symbol or color.
    Carry forward answers already supplied, including a preferred layout.
-3. Use the user's print-tested Toothless sample fit by default. Assume the same switch and keycap.
-   Ask for different hardware measurements only when the user wants to change that interface.
+3. Use the standard switch and keycap dimensions below. They are complete: never search for an
+   earlier clicker, sample file or reference mesh to copy. Ask for other hardware measurements only
+   when the user says they use a different switch or keycap.
 
-## Print-tested switch and keycap fit
+## Switch socket: exact cut-out (tight fit)
 
-Use `../templates/clicker_reference_socket_negative.stl` as a 1:1 imported mesh cutter in Layerling. It contains one repeated lettering socket extracted from the printed reference STL.
-Its cavity floor is at Z=0 and it is centered in XY. Leave 1.883 mm beneath that floor by default.
-Subtract one copy per switch at 1:1 scale in millimetres. Rotate and position the socket to suit
-the layout. Align its top with the rim and extend the top opening through any added decoration.
-Keep the cutter off the print plates and out of the print STLs.
+Each key uses one MX-style mechanical switch (14 mm square plate cut-out, clip-in). Cut this socket
+into the body once per switch. Heights are measured up from the body's base (the print-bed face,
+Z = 0). Every opening is centred on the switch axis.
 
-Check the exported cavity against the cutter. Its lower pocket spans 15.614 × 15.556 mm, its
-narrow seat spans 13.932 × 13.931 mm, and its upper keycap recess spans 20.300 × 20.297 mm.
-The upper recess starts 8.117 mm above the cavity floor and extends another 7.639 mm to the rim.
-Preserve the stepped and sloped surfaces. The upper recess is the pocket that the printed
-keycap travels in (see below). Keep artwork clear of the pocket throughout travel and leave
-room for the user's thumb.
+| Zone | From Z | To Z | Opening (X × Y) | Corners | Purpose |
+|---|---|---|---|---|---|
+| Solid floor | 0 | 1.88 | none | | closed base under the switch |
+| Lower pocket | 1.88 | 7.80 | 15.61 × 15.56 mm | radius 1.9 mm | switch bottom housing and pins, room for the clips to spring out |
+| Chamfer | 7.80 | 8.28 | tapers 45° from 15.61 × 15.56 to 14.63 × 14.60 mm | radius 1.9 → 0 | guides the clips; prints without support |
+| Plate seat | 8.28 | 10.00 | **13.93 × 13.93 mm** | sharp | the tight fit: the switch top housing passes through and both clips snap under the 8.28 ledge |
+| Keycap recess | 10.00 | rim, 17.64 | **20.30 × 20.30 mm** | radius 1.3 mm | the pocket the keycap travels in |
 
-In the print-tested Toothless reference body the letter pockets are full 20.30 × 20.30 mm
-squares on a 22 mm pitch, leaving 1.7 mm walls between them. The motif pocket follows the
-motif's silhouette (the Toothless head, 31.3 × 35.8 mm) from the top of the switch seat to the
-rim, with the same switch seat centred beneath it. Use a 22 mm pitch by default and keep at
-least 1.6 mm of wall between pockets in curved, diagonal or staggered layouts.
+- The plate seat is 1.72 mm thick. Keep 13.93 mm exactly: wider and the switch rattles, narrower
+  and it will not seat. Do not round or chamfer its edges.
+- The rim (body top around the letters) is 17.64 mm above the base, so the recess is 7.64 mm deep.
+  If decoration rises above the rim, carry the 20.30 mm opening straight up through it.
+- Build the cut-out in Layerling from these primitives (rounded boxes plus a 45° chamfered step) and
+  subtract one copy per switch. Keep the cutter off the print plates and out of the print STLs.
+- Letter pockets sit on a 22.05 mm pitch in a row, which leaves 1.75 mm of wall between neighbouring
+  recesses. Keep at least 1.6 mm of wall between recesses in curved, diagonal or staggered layouts.
+- The motif key uses the same lower pocket, chamfer and 13.93 mm plate seat. Only its upper recess
+  changes: it follows the motif's outline from Z = 10.00 to the rim, with at least 0.5 mm per side
+  around the motif cap. Keep artwork clear of every recess throughout travel and leave room for the
+  user's thumb.
 
-## Standard letter keycap
+## Standard letter keycap: exact dimensions
 
-Every **letter** gets the same full keycap, copied from the user's print-tested reference
-(`keycaps only.3mf`, the ELENA caps). Never cut the cap itself into the shape of the letter, and
-never add rims, ledges or extra layers to it. This standard covers letter keys only; the theme
-motif is free (see below). Build each letter cap from these measured values:
+Every **letter** gets the same full keycap. Never cut the cap itself into the shape of the letter, and
+never add rims, ledges or extra layers to it. This standard covers letter keys only; the theme motif
+is free (see below). Heights here are measured on the cap standing as installed: H = 0 at the open
+skirt, H = 11.83 at the top face.
 
-- **Outline:** 18.13 × 18.13 mm square at the skirt, corner radius 2.65 mm. The pocket stays the
-  20.30 mm recess, which leaves about 1.05 mm per side.
-- **Sides:** a straight, gentle taper of about 7.5° per side: 18.13 mm at the skirt, 15.23 mm
-  where the top edge rounding starts, 0.8 mm below the top face.
-- **Top:** flat. Round the top edge over 0.8 mm (a fillet, about 13.7 mm of flat top remains).
-  Total height 11.83 mm from skirt to top.
-- **Inside:** hollow, with a 2.0 mm top and 1.2 mm walls (cavity 15.72 mm at the skirt, tapering
-  to 13.13 mm at the ceiling, corner radius about 1.5 mm).
-- **Stem:** a 5.51 mm round stem from the ceiling down to the skirt, flush with it, with a 1.5 mm
-  flare where it meets the ceiling. A cross of 4.04 × 1.19 mm runs through its full length.
-- **Height on the switch:** the stem and skirt bottom sit at the print-tested stem interface, 6.2 mm
-  above the upper recess floor (16.2 mm above the body's base with the default socket). At rest the
-  cap stands about 10 mm above the rim; fully pressed (4 mm) the skirt stays 2.2 mm above the
-  recess floor.
+- **Outline:** 18.13 × 18.13 mm square at the skirt, corner radius 2.65 mm. In the 20.30 mm recess
+  that leaves 1.08 mm per side.
+- **Sides:** a straight taper of 7.5° per side, from 18.13 mm at H = 0 to 15.21 mm at H = 11.10.
+- **Top:** flat, 13.67 × 13.67 mm, with the top edge rounded by a 0.75 mm fillet between H = 11.10
+  and H = 11.83. Total height 11.83 mm.
+- **Inside:** hollow and open at the skirt. Walls 1.2 mm, top 1.85 mm. The cavity is 15.72 × 15.72 mm
+  at the skirt (corner radius 1.5 mm) and tapers to 13.10 × 13.10 mm at the ceiling, H = 9.98
+  (corner radius 1.8 mm).
+- **Stem:** a round post 5.51 mm across, from the skirt plane (H = 0, flush) up to the ceiling. Its
+  top 1.75 mm flares out to 7.73 mm where it joins the ceiling.
+- **Stem socket (tight fit on the switch):** a plus-shaped hole through the stem's full length
+  (H = 0 to 9.98), **4.04 mm across each way, arms 1.19 mm wide**. Keep these exactly: this is
+  what grips the switch stem.
+- **Height on the switch:** the skirt and stem bottom sit 6.20 mm above the plate seat top, at
+  Z = 16.20 above the body's base. At rest the cap top is at Z = 28.03, 10.39 mm above the rim. Fully
+  pressed (4 mm travel) the skirt stays 2.2 mm above the recess floor.
 - **Legend:** inlay the letter flush into the top face, 0.8 mm deep, in a contrasting colour as a
   touching volume in the same slicer object. Use a heavy sans, at most 11.3 mm tall and 11 mm wide,
   in the glyph's own proportions (never stretched), centred, with strokes and gaps at least 0.8 mm.
@@ -67,7 +76,7 @@ motif is free (see below). Build each letter cap from these measured values:
 
 The motif key (a hat, a head, a logo) is a design element, not a letter: it does not follow the
 letter keycap standard. Shape it freely to read clearly as the motif: a full 3D sculpt, relief,
-texture or an inlaid flat cap are all fine. Keep only its function: the same switch interface, a
+texture or an inlaid flat cap are all fine. Keep only its function: the same 13.93 mm plate seat and the same stem socket (4.04 mm plus, 1.19 mm arms), a
 pocket that fits its outline with at least 0.5 mm per side all round from rest to full travel,
 and an orientation that prints cleanly (plate-only supports are fine under a 3D motif).
 
@@ -126,7 +135,7 @@ Keep the assembled view on a named reference plate and export only the print pla
   the standard's measurements, that its legend is flush and unstretched, and that it lies face
   down on the print plate.
 - Check the smallest strokes, counters and motif connections at the configured nozzle width in the
-  sliced preview. Inspect the final STL seat and surrounding features against the reference cutter or alternate hardware dimensions.
+  sliced preview. Inspect the final STL seat and surrounding features against the socket table above (or the user's alternate hardware dimensions).
   For an untested interface, include a small seat coupon cut from the final geometry in the same
   material and print orientation. Ask the user to check clip retention, cap travel and return.
 - Deliver the editable CAD, print-oriented STL for each printed part, configured 3MF and normal
