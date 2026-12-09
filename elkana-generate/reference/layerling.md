@@ -18,6 +18,7 @@ watches every shape appear and can edit by hand afterwards. Layerling's own skil
    For a revision, use the same project from the app's Designs list and get its editor number and project ID with `layerling_list_editors`.
    Use `layerling_app.py show` to bring the app forward. Follow `generate.md`, section 6, for revisions.
    Open the existing entry using the app's Designs list even when it is absent from the live editors.
+   For a new version or copy, see "New versions and copies of a design" below.
    `layerling_open_project` imports a separate app entry. Use it only if you have confirmed that the
    verified `.lyl` is the sole copy and has no existing entry in Designs. Save changes to that same
    file and retain the resulting project ID for the rest of the conversation. If the app entry is
@@ -62,6 +63,24 @@ doing these checks yourself.
    Layerling window. To stop it recurring, suggest adding the Layerling address (for example
    `127.0.0.1:3000`) to Edge's "Never put these sites to sleep" list (Settings, System and
    performance) or keeping the window unminimized while the AI works.
+
+### New versions and copies of a design
+
+When the user asks for another version, variant or copy of an existing design, open it in the
+already-connected editor yourself. Never ask the user to open, find or switch to a design, and do
+not use computer use for it.
+
+1. Get the new design name and its paths with `elkana_config.py paths <new name> --make`.
+2. In the connected editor holding the source design (found by `projectId`), call
+   `layerling_save_project` with the new version's `.lyl` path (`overwrite: false`). This writes a
+   copy and leaves the source design unchanged.
+3. Call `layerling_open_project` with that path in the same editor. The editor switches to the new
+   design. Call `layerling_list_editors`, record the new `projectId` and use it from then on.
+4. Do not use `layerling_new_design_from_selection` for versions: it leaves the copy waiting in the
+   app's Designs overview, where no tool can open it into the editor.
+5. If the editor is asleep or missing at any step, follow "Reconnecting to an open editor" first.
+   Make only one copy: before retrying a step, list the editors and check whether the new design
+   already exists.
 
 ## Workflow
 
