@@ -8,6 +8,8 @@ argument-hint: "[install | layerling update | git | structure | filament | help 
 
 Every generated or revised physical product, including clickers, gets exactly two realistic listing images in its product ZIP. Follow `reference/product.md` for the hero and feature view. Clicker and regenerate start directly in Layerling and make their listing images from the finished design. Other model workflows use the approved concept pair when it represents the finished product accurately.
 
+For every model brief, proactively suggest colours for distinct parts or features using rule 5 in `reference/design-rules.md`. A single-piece print can also use AMS accents.
+
 ## Route the request
 
 A follow-up that changes a design already built in this conversation uses the **update** workflow

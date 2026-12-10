@@ -21,13 +21,16 @@ materials, filament brand, clearances. The numbers below assume a 0.4 mm nozzle;
    needed, why, and how it can be removed.
 4. **Print orientation.** Deliver every part already lying on its print face (flat side down, open side up,
    layer lines across the load, not along it). The user opens the STL and prints.
-5. **Recommend colours, every time, from the user's own filaments.** Name a filament colour for each part,
-   chosen for looks: one main colour plus at most one accent, picked for where the part lives and what it
-   holds. When the user has set their filaments (`elkana_config.py filament`), choose **only** from those
-   spools, in the design's material; never suggest a colour they don't have (you may mention a spool worth
-   buying, clearly as optional). If none are set, use real colour names from their filament brand and mention
-   `/elkana-generate filament` once. One line on why. Use those colours (their hex) in the preview, in
-   Layerling and in the 3MF.
+5. **Propose a multicolour palette whenever the design benefits from it.** Apply this to new designs,
+   regenerations and revisions. Honour the user's chosen colours. Otherwise name each colour and where it
+   goes, with a reason: a cream housing and terracotta drawers distinguish the moving parts; a light
+   legend on a dark one-piece AMS cap improves readability. Add further accents when the theme or
+   function calls for them, within the printer's capabilities and any recipe limit (three for clickers).
+   Choose one colour when requested, when only one suitable spool is available, or when a uniform finish
+   serves the object better, such as a plain fluted vase whose texture is the feature.
+   Use compatible spools from the recorded inventory. If it is empty, suggest named colours from the
+   configured filament line and identify availability as unconfirmed. Carry the chosen palette through
+   the CAD preview, sliced print files and listing photos.
 6. **As many plates as the design needs.** Never shrink, cramp or compromise a design to fit one plate.
    Split parts over as many plates as it takes, each part in its best orientation with room around it, and
    say how many plates and what goes on each. If a body must be split, for example because it exceeds the

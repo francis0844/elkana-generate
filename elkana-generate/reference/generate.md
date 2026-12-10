@@ -29,8 +29,7 @@ Typical questions:
 - **Moving parts and fits**: hinges, lids, drawers, threads, snaps, stacking.
 - **Style**: e.g. minimal/modern, rounded/soft, technical, decorative; any text or logo.
 - **Material**: from the user's materials (settings), with a recommendation and why.
-- **Colours**: a recommended palette (rule 5) from the user's filaments only: main + accent, with the
-  one-line reason.
+- **Colours**: suggest the palette from rule 5, naming the parts or printable features that receive each colour and why.
 - **Tool** (only for plain `/elkana-generate`): OpenSCAD or Layerling, with a recommendation:
   - *OpenSCAD* (recommend for mechanical parts: fits, moving parts, threads, exact dimensions, things they'll
     resize later): fully parametric, every size is a slider, the AI checks fits automatically. Cheaper in AI

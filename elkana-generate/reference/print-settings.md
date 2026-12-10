@@ -68,7 +68,8 @@ Leave out what should stay at the printer's profile default.
   `make_3mf.py` for Layerling designs.
 - Show the main choices in the plan (one line), and in the delivery report list each setting with its
   `why`. If the user changes a setting later, update the file and re-run `make_3mf.py <name>` (no rebuild).
-- Each 3MF uses one filament. When parts differ in colour, `make_3mf.py` and `scad.py` write one 3MF per
+- For an AMS accent within one physical part, use slicer painting or aligned material volumes grouped in one object. Confirm the intended colours and filament assignments in the sliced preview. Keep the part printable in one piece without glue.
+- For separate physical parts printed by colour, `make_3mf.py` and `scad.py` write one 3MF per
   colour: `<name>_<MATERIAL>.3mf` for the main colour and `<name>_<MATERIAL>_<Colour>.3mf` for each other
   one, listed in `<name>_<MATERIAL>.files.json`; product time and grams cover all of them. Tell the user
   which file holds which parts. A part's colour comes from `part_colours` in the settings file
