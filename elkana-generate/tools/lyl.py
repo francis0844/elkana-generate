@@ -68,7 +68,7 @@ def tools():
 def call(tool, img=None, **args):
     """Call layerling_<tool>. img: save a returned image (capture_image) to this path."""
     _start()
-    if ED and "editorNumber" not in args:
+    if ED and tool != "list_editors" and "editorNumber" not in args:
         args["editorNumber"] = ED["n"]
     r = rpc("tools/call", {"name": "layerling_" + tool, "arguments": args})
     if "error" in r:
@@ -88,16 +88,15 @@ def call(tool, img=None, **args):
 
 
 def _pick(eds, project_id, project_name, number):
-    """Project ID first, then project name, then editorNumber. Editor numbers change every time
-    a design is reopened or the app reloads, so a remembered number alone is never trusted."""
-    for key, want in (("projectId", project_id), ("projectName", project_name), ("editorNumber", number)):
-        if want:
-            hits = [e for e in eds if e.get(key) == want]
-            if hits:
-                return max(hits, key=lambda e: e.get("lastSeen") or 0)
-    if not (project_id or project_name or number) and eds:
-        return eds[0]
-    return None
+    """Resolve one matching editor. Never fall back to a different project when the ID is known."""
+    matches = eds
+    for key, value in (("projectId", project_id), ("editorNumber", number)):
+        if value is not None:
+            matches = [e for e in matches if e.get(key) == value]
+    if project_name and not project_id:
+        matches = [e for e in matches if e.get("projectName") == project_name]
+    return matches[0] if len(matches) == 1 else None
+
 
 
 def _bridge_report():

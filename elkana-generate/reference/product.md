@@ -78,9 +78,9 @@ Get the path from `elkana_config.py paths <name> --make` (`product_json`) and wr
 name the Layerling objects like their STL files: object "Base" → `base.stl`); otherwise the main colour
 from the print settings. `product.md` lists them ("colours: Black (Bottle), White (Base sleeve)").
 
-## Preview the product before CAD
+## Two realistic listing photographs for every model
 
-For `regenerate`, follow the finished-model render and packaging steps in `../recipes/regenerate.md`. For other workflows that require concept previews, run this step for new designs and for updates, including same-chat changes to a finished model. After
+Clicker and regenerate create their two listing images after CAD. All other model workflows use this preview step. After
 clarifying the brief, use the current client's image generator. In Codex, use the built-in image tool.
 On an update, use existing product photos or other available views as references and describe the
 requested change. For a new design, use the clarified brief and any user-supplied references.
@@ -94,6 +94,8 @@ all AI clients and providers. Turn off variants, automatic retries, collages and
 2. **Alternate-angle photo.** Show the same product and finish from a clearly different camera angle.
    Use the first image as a reference when the image tool supports it. Pick a view that shows a useful
    detail or another way to see the same use.
+
+For every generation, regeneration and update, including clickers, use photographic lighting and show the physical product in a plausible setting with appropriate contents or hardware. Use CAD screenshots, slicer thumbnails and technical renders only as private geometry references. The first photo shows the entire product. The second uses a clearly different viewpoint and demonstrates the defining feature: pull a drawer in its actual direction, swing a pivot, turn a lid, press a key, slide mating modules together, or show identical compatible units seated in their stack. Pick a physically valid pose from the model. For a fixed product, show another informative angle in use.
 
 Use the proposed dimensions for scale and specify geometry, piece count, visible text, agreed colours,
 print texture and fitted hardware. Keep props secondary. Use natural light and realistic plastic.
@@ -118,8 +120,7 @@ the preview step.
   folder using the print STL basenames. Run
   `<python> <tools>/product.py <name> --assembly <scratch>/<part>.stl ... --no-images` to update
   measurements and keep the assembly in `.assembly/`.
-- Run `<python> <tools>/product.py <name> --photos <hero-file> <angle-file>` with the **same two approved
-  previews** in that order. Include `--stl-dir <folder>` if using a nonstandard STL location. This writes
+- For clickers, set `recipe` to `clicker` in the product metadata. Run `<python> <tools>/product.py <name> --photos <hero-file> <angle-file>` with the **reviewed realistic hero and feature photos** in that order. For after-CAD workflows generate the pair from the finished geometry. If the image tool is unavailable, retain the draft and report the missing photos before publishing. Include `--stl-dir <folder>` if using a nonstandard STL location. This writes
   both images to `images/`, rebuilds `product.json` and `product.md`, and writes the archive to
   `product_zip` under `Product ZIPs/`. Verify the ZIP
   and manifest list exactly two images.

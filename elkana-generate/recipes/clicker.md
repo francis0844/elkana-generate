@@ -1,7 +1,7 @@
 # Personalized mechanical clicker
 
 Use this recipe for `$elkana-generate clicker [brief]`. For new clickers and clicker revisions, use the live Layerling editor.
-Skip AI image generation and the generic two-image approval step, including during packaging.
+Start CAD directly. After the build, create the two realistic listing images required by `../reference/product.md`. Show the complete clicker and a second view of a key being pressed. Set `recipe` to `clicker` in product.json before packaging, including for revisions, so the ZIP stays local.
 Follow the shared mechanical checks, filament settings and print delivery workflow.
 
 ## Start with the person and theme
@@ -139,6 +139,6 @@ Keep the assembled view on a named reference plate and export only the print pla
   For an untested interface, include a small seat coupon cut from the final geometry in the same
   material and print orientation. Ask the user to check clip retention, cap travel and return.
 - Deliver the editable CAD, print-oriented STL for each printed part, configured 3MF and normal
-  product package using `product.py <name> --no-images`. Use the OpenLayerling assembly render for the technical preview. List the switch and keycap quantities and installation steps.
+  product package using `product.py <name> --photos <hero> <feature>`. Use the Layerling assembly as a geometry reference. List the switch and keycap quantities and installation steps.
   Keep hardware reference bodies out of print plates and exports. Report which fits were checked
   digitally and which still need the physical switch and cap.

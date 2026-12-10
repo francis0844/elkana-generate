@@ -24,6 +24,8 @@ delivers print-ready STLs for your printer. Works on **macOS**, **Windows** and 
 7. Build an original Layerling design from a reference model with `/elkana-generate regenerate <STL or 3MF> [brief]`.
 8. Turn a character picture into printable outlines: `/elkana-generate convert <picture>`.
 
+Use `/elkana-generate layerling update` to update the local app and `/elkana-generate git` to configure product publication. Each modeling chat uses its own Layerling editor. Every finished product ZIP contains a realistic hero and feature photo.
+
 `/elkana-generate help` explains everything in detail (also in `reference/help.md`).
 
 ## What's inside

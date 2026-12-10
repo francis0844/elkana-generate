@@ -10,7 +10,7 @@ from layerling_app import new_project
 NEW_PROJECT = {
     "name": "layerling_new_project",
     "description": (
-        "Create one new design in the current Layerling editor, launching the app if no editor is open. "
+        "Open a dedicated local editor for this conversation. Pass editorNumber only to reuse this chat's own window. "
         "Returns its editorNumber "
         "and projectId for subsequent tools. Use only after approval for a new design. "
         "For revisions, target the existing project."
@@ -29,6 +29,7 @@ def serve(upstream_command):
     )
     lock = threading.Lock()
     tool_lists = set()
+    targeted_tools = set()
     launch_lock = threading.Lock()
 
     def send(message):
@@ -44,6 +45,9 @@ def serve(upstream_command):
                 tool_lists.discard(request_id)
             if add_tool and "tools" in response.get("result", {}):
                 tools = response["result"]["tools"]
+                with lock:
+                    targeted_tools.update(tool["name"] for tool in tools
+                                          if "editorNumber" in tool.get("inputSchema", {}).get("properties", {}))
                 if not any(tool["name"] == NEW_PROJECT["name"] for tool in tools):
                     tools.append(NEW_PROJECT)
             send(response)
@@ -79,6 +83,12 @@ def serve(upstream_command):
                 threading.Thread(
                     target=launch, args=(request["id"], params.get("arguments")), daemon=True
                 ).start()
+                continue
+            if (method == "tools/call" and params.get("name") in targeted_tools
+                    and params.get("name") != "layerling_list_editors"
+                    and not (params.get("arguments") or {}).get("editorNumber")):
+                send({"jsonrpc": "2.0", "id": request.get("id"), "result": {"isError": True,
+                      "content": [{"type": "text", "text": "Pass this chat's verified editorNumber."}]}})
                 continue
             if method == "tools/list" and "id" in request:
                 with lock:

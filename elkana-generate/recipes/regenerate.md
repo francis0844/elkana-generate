@@ -16,17 +16,10 @@ Propose an original concept in a sentence: explain how its form and arrangement 
 
 ## Build in live Layerling
 
-Follow `../reference/layerling.md` to create one editable project under a fresh design name. Start with an empty scene and construct the new product from editable geometry. Use the input only for inspection, measurement and comparison. Keep its mesh, embedded thumbnails and slicer settings out of the deliverables. Before export, compare the assembled views and name the defining design decision visible in the new product. If it still reads as the reference with local edits or added accessories, revisit the overall form, layout or construction while preserving the required fits. Skip AI image generation and the concept-preview approval step. Let the user watch the design take shape in the editor.
+Follow `../reference/layerling.md` to create one editable project under a fresh design name. Start with an empty scene and construct the new product from editable geometry. Use the input only for inspection, measurement and comparison. Keep its mesh, embedded thumbnails and slicer settings out of the deliverables. Before export, compare the assembled views and name the defining design decision visible in the new product. If it still reads as the reference with local edits or added accessories, revisit the overall form, layout or construction while preserving the required fits. Begin CAD directly. Create listing images after the build. Let the user watch the design take shape in the editor.
 
 Apply the standard design, mechanical and print checks to the new model. Save the editable project, export the print-oriented STLs and produce the configured 3MF from the new print plates. Use the new assembly and slice for dimensions, print time and filament usage.
 
 ## Package the finished product
 
-Write the usual listing data from `../reference/product.md`. Export the finished parts in assembled positions to a scratch directory with the same basenames as the print STLs. Run:
-
-```
-<python> <tools>/product.py <name> --assembly <assembled-STL-paths...> --references
-<python> <tools>/product.py <name> --photos <product-dir>/.photo-reference/hero.png <product-dir>/.photo-reference/angle.png
-```
-
-Between the two commands, inspect both CAD renders against the finished model. Show the whole assembly in the first and a useful feature from another angle in the second. If a material detail is lost in the STL render, capture the colored Layerling assembly from those angles and pass those images to `--photos`. Verify the final product ZIP opens, contains both distinct images, and includes the matching product.md and product.json with dimensions, category, hardware and print estimates. Identify the images as CAD renders in the handoff.
+Use `../reference/product.md` for the listing details and two realistic photographs of the finished product. Use assembly views as image-generation references. Verify both photos in the ZIP, then publish the 3MFs and ZIP according to `../reference/publishing.md`.

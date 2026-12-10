@@ -1,16 +1,12 @@
 ---
 name: elkana-generate
-description: Design printable models in live Layerling or OpenSCAD and deliver checked STLs, a configured 3MF and a product ZIP with images and listing details. Use regenerate for an original Layerling design inspired by an STL or 3MF, update for an existing design, clicker for themed mechanical switch clickers, and convert for printable SVG outlines from pictures. Other commands select the CAD tool, install or repair the tools and connectors, organize the workspace, record filament or show help.
-argument-hint: "[install | structure | filament | help | update | regenerate | convert | clicker | layerling | openscad] [design name, picture or path] [request]"
+description: Design printable models in live Layerling or OpenSCAD and deliver checked STLs, a configured 3MF and a product ZIP with images and listing details. Use regenerate for an original Layerling design inspired by an STL or 3MF, update for an existing design, clicker for themed mechanical switch clickers, and convert for printable SVG outlines from pictures. Use layerling update to check and install local application updates, and git to connect a product repository. Modeling chats use dedicated editors and package two realistic listing photographs. Other commands select or install tools, organize the workspace, record filament or show help.
+argument-hint: "[install | layerling update | git | structure | filament | help | update | regenerate | convert | clicker | layerling | openscad] [design name, picture or path] [request]"
 ---
 
 # elkana-generate
 
-Turns "I need a ..." into print-ready STL files. Ask the design questions, then show two photorealistic
-concept previews and wait for explicit approval before creating or editing the CAD model. Clickers and their revisions follow the live Layerling workflow in `recipes/clicker.md`, skip AI images and begin CAD directly. Regenerate starts directly in Layerling and uses finished-model renders for the product ZIP. The two-image approval workflow applies
-to other new designs, the `update` command and same-chat revisions, in every AI client. Use
-`reference/product.md` for the two-image budget and preview review. After approval, build and check the
-model in OpenSCAD or Layerling and deliver the print-ready files.
+Every generated or revised physical product, including clickers, gets exactly two realistic listing images in its product ZIP. Follow `reference/product.md` for the hero and feature view. Clicker and regenerate start directly in Layerling and make their listing images from the finished design. Other model workflows use the approved concept pair when it represents the finished product accurately.
 
 ## Route the request
 
@@ -19,12 +15,14 @@ automatically. For clicker revisions, follow the Layerling project rules in `rec
 forward in the chat after each build. Use the new-model workflow only when the user requests a new
 design, copy or variant.
 
-Read the first word the user gave after the skill name (in Claude Code it is `$ARGUMENTS`; in Codex,
+Match the exact `layerling update` command before the `layerling` design route. Read the first word the user gave after the skill name (in Claude Code it is `$ARGUMENTS`; in Codex,
 the words after `$elkana-generate`; in other apps (Cursor, Gemini CLI, VS Code, …), the user's request). Then read the reference file it points to and follow it.
 Reference paths are relative to this skill's folder.
 
 | First word | What to do | Read |
 |---|---|---|
+| `layerling update` (exact two-word command) | Check upstream and install the local Layerling application update | `reference/maintenance.md` |
+| `git` | Connect or change the destination repository for finished products | `reference/publishing.md` |
 | `regenerate` | Read the purpose and fit requirements from an STL or 3MF, then design a new product from scratch in live Layerling | `recipes/regenerate.md` |
 | `convert` | Turn a picture of a character into an outlined SVG with lines wide enough to print. No concept previews or CAD | `reference/convert.md` |
 | `clicker` | Create a themed mechanical clicker with a switch for each letter and the theme motif, up to three colors, directly in live Layerling | `recipes/clicker.md` |
@@ -46,9 +44,11 @@ Always read `reference/design-rules.md` before designing anything: it holds the 
 For connectors, moving parts and closures, also read `reference/mechanical.md`.
 For the 3MF and its print settings read `reference/print-settings.md`; for colours, the user's filaments
 (`elkana_config.py filament`, see `reference/filament.md`); for the product info (shop text, pictures,
-zip) read `reference/product.md`. For designs with approved concept previews, reuse that pair as the product images.
+zip) read `reference/product.md`. After verifying the final ZIP, publish every configured non-clicker product using `reference/publishing.md`. Clickers receive the same gallery and local ZIP.
 
 ## Layerling projects
+
+Each chat owns one dedicated editor on the shared local server. Claim the design and bind its project ID and editor number as described in `reference/layerling.md`.
 
 Save one editable `<name>.lyl` per design. Put the print layout on the first plate and any additional
 print plates. Put assembled views on separately named reference plates in the same project. Only the

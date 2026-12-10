@@ -5,8 +5,7 @@ import WebKit
 // The Layerling app: one window with the local Layerling editor in it (no browser).
 // Settings come from Info.plist: LayerlingURL (default http://127.0.0.1:3000/) and LayerlingServerLabel
 // (the launchd job that runs the server, default com.layerling.local-server).
-// Opening layerling-app://new loads a fresh design in the same window (used by the AI: one window,
-// one editor, however many designs); layerling-app://show only brings the window to the front.
+// The chat launcher starts a separate app instance for each dedicated editor.
 private let info = Bundle.main.infoDictionary ?? [:]
 
 final class LayerlingLauncher: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
@@ -108,6 +107,9 @@ final class LayerlingLauncher: NSObject, NSApplicationDelegate, WKNavigationDele
                 if let marker = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                     .queryItems?.first(where: { $0.name == "elkanaLaunch" })?.value {
                     target.queryItems?.append(URLQueryItem(name: "elkanaLaunch", value: marker))
+                }
+                if let project = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "project" }) {
+                    target.queryItems?.append(project)
                 }
                 path = target.string
             }

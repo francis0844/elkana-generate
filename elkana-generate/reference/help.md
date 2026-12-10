@@ -9,6 +9,8 @@ for a 20 mm rail", "a stackable drawer 80 mm wide") and the AI:
 3. **Builds the model** in OpenSCAD or Layerling. Checks fit, bed size, supports and filament.
 4. **Delivers** print-ready STLs, a 3MF when configured, and the product package with the images specified by the selected workflow.
 
+Different chats can model concurrently, each in its own Layerling editor. Every finished model has a realistic hero photo and a second photo showing a different angle, movement, modular connection or stacking arrangement.
+
 You slice and print it yourself: it never sends anything to your printer.
 
 ## Commands
@@ -22,11 +24,13 @@ In **Claude Code** type them as shown. In **Codex** write `$elkana-generate` ins
 | `/elkana-generate <what you want>` | Design something new. The AI asks its questions, including whether to build it in OpenSCAD or Layerling, with a recommendation. |
 | `/elkana-generate openscad <what you want>` | Same, built in OpenSCAD (no tool question). |
 | `/elkana-generate layerling <what you want>` | Same, built in Layerling (no tool question). |
+| `/elkana-generate layerling update` | Check for a Layerling application update, install it locally and verify the running version. |
+| `/elkana-generate git [repository]` | Connect an accessible repository for 3MFs and product ZIPs. Clickers stay local. |
 | `/elkana-generate update <design name or source path> <changes>` | Revise that design in place, including from a new conversation. |
 | `/elkana-generate structure` | Choose one folder for all your files. It's organized into `OpenSCAD`, `STL`, `Layerling`, `3MF` and `Product` subfolders, with a subfolder per design in each. Run it again any time to see or change it. |
 | `/elkana-generate filament` | Tell it which filament spools you have (material + colour). From then on the AI suggests and uses only those colours. Run it again whenever you buy or use up a spool: it updates the list. |
 | `/elkana-generate clicker [brief]` | Give the name, then the theme. Watch the model take shape directly in Layerling. Each letter and the theme motif clicks independently. Up to three filament colors. |
-| `/elkana-generate regenerate <STL or 3MF> [brief]` | Use the reference to understand the job and required fits. Recreate useful mechanisms and moving parts in Layerling and design an original product around them. The product ZIP includes two renders of the finished design and the listing details. |
+| `/elkana-generate regenerate <STL or 3MF> [brief]` | Use the reference to understand the job and required fits. Recreate useful mechanisms and moving parts in Layerling and design an original product around them. The product ZIP includes two realistic listing images and the product details. |
 | `/elkana-generate convert <picture> [size]` | Turn a picture of any character into an outlined SVG (and transparent PNG) with lines wide enough to print, at a real mm size. |
 | `/elkana-generate help` | This guide. |
 
@@ -50,7 +54,7 @@ Examples:
 | You see | the code and the live 3D preview update as the AI saves | every shape appear in the editor, one by one |
 | Changing it later | drag the Customizer sliders, or ask the AI | push, drag, round edges yourself, or ask the AI |
 | Fit checking | automatic, in every position | the AI exports and checks the parts |
-| Where it opens | the OpenSCAD app | the Layerling app, one window; several designs are built one after another in it |
+| Where it opens | the OpenSCAD app | the Layerling app, one dedicated editor per chat on the shared local server |
 | AI usage | lower (one script) | higher (every shape is a step), about 1.5–3× |
 
 Not sure? Run plain `/elkana-generate` and take the recommendation.

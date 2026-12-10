@@ -8,27 +8,10 @@ watches every shape appear and can edit by hand afterwards. Layerling's own skil
 
 ## Connecting
 
-1. **Use the Layerling app.** After preview approval, call `layerling_new_project` once for a genuinely
-   new design. It creates it in the open editor and returns its existing `editorNumber` and the new
-   `projectId`. With multiple windows, pass the intended `editorNumber` if it is available. The
-   launcher is only needed when there is no connected editor.
-   Use one Layerling server and the same app launcher throughout. On Windows, the Start menu, desktop
-   and MCP tool share a launcher. Windows serializes project creation across CLI and MCP processes.
-   If MCP tools are unavailable, use `<python> <tools>/layerling_app.py new` once.
-   For a revision, use the same project from the app's Designs list and get its editor number and project ID with `layerling_list_editors`.
-   Use `layerling_app.py show` to bring the app forward. Follow `generate.md`, section 6, for revisions.
-   Open the existing entry using the app's Designs list even when it is absent from the live editors.
-   For a new version or copy, see "New versions and copies of a design" below.
-   `layerling_open_project` imports a separate app entry. Use it only if you have confirmed that the
-   verified `.lyl` is the sole copy and has no existing entry in Designs. Save changes to that same
-   file and retain the resulting project ID for the rest of the conversation. If the app entry is
-   uncertain, ask the user to identify or open it.
-   - Pass the selected `editorNumber` to every call. Verify its project ID before editing or retrying
-     after a connection loss. Ignore other editors and avoid `layerling_open_editor`, which opens a browser tab.
-   - If launching times out or the project ID is still pending, check the editor list and the Designs
-     list before retrying. Reuse the project if it was created.
-   - If `layerling_list_editors` is empty or lacks the design while the user says it is open,
-     follow "Reconnecting to an open editor" below before asking the user anything.
+1. **Reserve one design and one editor per conversation.** Use a stable chat ID (or generate a UUID once and keep it in this chat). Run `<python> <tools>/editor_session.py claim <design> <chat-id>` before creating or opening the model. Separate names can be edited at the same time across clients. If a name belongs to another chat, use a separate variant name or wait for that edit. Release with the same arguments and `release` after saving and verifying, or on cancellation. For an abandoned reservation, verify the owning chat has stopped before releasing it.
+   - For a new chat, generate a launch UUID, keep it in the chat, and call the installed `layerling_app.py new --marker <uuid>` once. It opens a uniquely marked editor and returns the project ID and editor number. An updated MCP connector also offers `layerling_new_project` with the same behavior. Keep one server and a separate window or tab per conversation. Reuse only this chat's assigned window for subsequent operations.
+   - For updates, identify the exact saved project before opening it. Use `layerling_app.py new --project-id <id> --marker <uuid>` for an existing app entry; if only the canonical .lyl is available, open it into this chat's newly allocated window with an explicit editor number. Verify the resulting project and save back to the original path. Check unsaved edits before editing a file already open elsewhere.
+   - Record both IDs. Pass the bound editor number on every editor operation. List editors before resuming or retrying and confirm the project ID. A focused or similarly named window may belong to another chat. After a timeout inspect connected editors and the chat's launch marker before retrying creation.
 2. If the `layerling_*` tools aren't loaded in this session (the client loads MCP servers only at start, so
    right after install they aren't), use the script client instead, same tools and arguments:
    `<python> <tools>/lyl.py list_editors`, `<python> <tools>/lyl.py create_shape '{"kind":"box",...}' --editor N`,
@@ -44,7 +27,7 @@ doing these checks yourself.
 1. **Find the editor by project, never by a remembered number.** `editorNumber` changes every time
    a design is reopened or the app reloads. Record the design's `projectId` and name, and at the
    start of every session (and after any "No open Layerling editor" error) call
-   `layerling_list_editors` and pick the entry with that `projectId`, else that `projectName`.
+   `layerling_list_editors` and pick the unique entry matching the bound project and editor. If the editor number changed, confirm the same project and chat ownership before rebinding.
    In scripts use `use_editor(project_id=..., project_name=...)`, not `use_editor(number=...)`.
 2. **Empty list while the app is open: the editor is asleep, not closed.** An editor only appears
    while it sends heartbeats. A minimized window, the Windows lock screen or browser background
@@ -67,7 +50,7 @@ doing these checks yourself.
 ### New versions and copies of a design
 
 When the user asks for another version, variant or copy of an existing design, open it in the
-already-connected editor yourself. Never ask the user to open, find or switch to a design, and do
+chat’s own editor yourself. For a source open in a different chat, open the saved source in your own dedicated editor before saving the variant. Never ask the user to open, find or switch to a design, and do
 not use computer use for it.
 
 1. Get the new design name and its paths with `elkana_config.py paths <new name> --make`.

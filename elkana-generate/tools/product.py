@@ -41,7 +41,7 @@ from elkana_config import CFG, PRINTER, design_paths  # noqa: E402
 from render import PALETTE, photo  # noqa: E402
 import hardware as hw  # noqa: E402
 
-TEXT_KEYS = ("title", "description", "category", "care", "extra_materials", "pieces", "colours")
+TEXT_KEYS = ("gallery_kind", "recipe", "title", "description", "category", "care", "extra_materials", "pieces", "colours")
 
 
 def slug(s):
@@ -205,6 +205,8 @@ def main():
     photos.add_argument("--no-images", action="store_true", help="refresh metadata only (default)")
     photos.add_argument("--references", action="store_true", help="render private CAD reference views")
     ap.add_argument("--size", type=int, default=1200, help="reference image size in pixels (square)")
+    ap.add_argument("--publish-3mf", nargs="+", metavar="FILE", help="exact print files for publishing from a shared folder")
+    ap.add_argument("--defer-publish", action="store_true", help="stage a reviewed archive for a bulk upload")
     a = ap.parse_args()
 
     name = a.name
@@ -328,8 +330,11 @@ def main():
     # --- images ----------------------------------------------------------------------------------
     images = info.get("images", [])
     if a.photos:
+        if any(".photo-reference" in path.parts for path in a.photos):
+            ap.error("Supply the reviewed realistic listing photos. Private CAD reference views cannot be published.")
         try:
             images = publish_photos(pdir / "images", name, a.photos)
+            info["gallery_kind"] = "reviewed_product_photographs"
         except (OSError, ValueError) as error:
             ap.error(f"could not publish photos: {error}")
     elif a.references:
@@ -391,12 +396,22 @@ def main():
 
     # --- zip ---------------------------------------------------------------------------------------
     zp = dp["product_zip"]
-    with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(dp["product_md"], "product.md")
-        z.write(pjson, "product.json")
-        for i in images:
-            if (pdir / i["file"]).exists():
+    paths = [pdir / image["file"] for image in images]
+    if (info.get("gallery_kind") != "reviewed_product_photographs" or len(paths) != 2
+            or not all(path.is_file() for path in paths) or paths[0].read_bytes() == paths[1].read_bytes()):
+        print("Draft metadata saved. Supply two distinct reviewed photographs with --photos to finish this revision.")
+        return
+    with tempfile.NamedTemporaryFile(dir=zp.parent, suffix=".zip", delete=False) as temp:
+        staged = pathlib.Path(temp.name)
+    try:
+        with zipfile.ZipFile(staged, "w", zipfile.ZIP_DEFLATED) as z:
+            z.write(dp["product_md"], "product.md")
+            z.write(pjson, "product.json")
+            for i in images:
                 z.write(pdir / i["file"], i["file"])
+        staged.replace(zp)
+    finally:
+        staged.unlink(missing_ok=True)
 
     print(f"  product: {title} | {cat or 'no category yet'} | {dims_text}")
     print(f"  print: {printinfo['time']}, " + (f"{printinfo['grams']:.0f} g {material}" if plates else "grams unknown")
@@ -405,6 +420,11 @@ def main():
     print(f"  product ZIP: {zp}")
     if not info.get("description") or not cat:
         print("  note: product.json has no description or category yet; write them and run again")
+
+    if (a.photos and not a.defer_publish and CFG.get("publishing", {}).get("repository")
+            and info.get("recipe") != "clicker" and "clicker" not in name.lower()):
+        from publish_product import publish
+        publish(name, a.publish_3mf or [])
 
 
 if __name__ == "__main__":

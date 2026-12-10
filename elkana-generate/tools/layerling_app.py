@@ -4,7 +4,6 @@ import base64
 import json
 import os
 import pathlib
-import plistlib
 import subprocess
 import sys
 import time
@@ -29,7 +28,7 @@ def start_app(query=""):
     if MAC:
         if app := native_app():
             subprocess.run(
-                ["open", "-a", str(app), "layerling-app://" + ("new" + query if query else "show")],
+                ["open", *(["-n"] if query else []), "-a", str(app), "layerling-app://" + ("new" + query if query else "show")],
                 check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
             )
         elif query:
@@ -48,27 +47,8 @@ def start_app(query=""):
         )
 
 
-def new_project(timeout=50, editor_number=None):
-    if not WINDOWS:
-        return _new_project(timeout, editor_number)
-    import msvcrt
-
-    # A CLI call and an MCP call can run in different processes.
-    lock_path = HOME / "layerling-project-launch.lock"
-    with lock_path.open("a+b") as launch_lock:
-        launch_lock.seek(0)
-        try:
-            msvcrt.locking(launch_lock.fileno(), msvcrt.LK_NBLCK, 1)
-        except OSError as error:
-            raise RuntimeError("Layerling is already creating a project. Wait for the current launch.") from error
-        try:
-            return _new_project(timeout, editor_number)
-        finally:
-            launch_lock.seek(0)
-            msvcrt.locking(launch_lock.fileno(), msvcrt.LK_UNLCK, 1)
-
-
-def _new_project(timeout, editor_number):
+def new_project(timeout=50, editor_number=None, project_id=None, marker=None):
+    """Allocate a marked editor, or reuse only the editor the caller explicitly selected."""
     paths = CFG["paths"]
     url = os.environ.get("LAYERLING_URL") or paths.get("layerling_url") or "http://127.0.0.1:3000"
     endpoint = urlsplit(url)
@@ -91,26 +71,31 @@ def _new_project(timeout, editor_number):
             return []
 
     current = editors()
+    if marker and editor_number is None:
+        existing = [e for e in current if parse_qs(urlsplit(e.get("url") or "").query).get("elkanaLaunch") == [marker]]
+        if existing:
+            if len(existing) == 1 and existing[0].get("projectId") and (not project_id or existing[0]["projectId"] == project_id):
+                return existing[0]
+            raise RuntimeError("This chat marker already has a different or pending project. Check its editor before continuing.")
     target = select_editor(current, editor_number)
     before = {editor["projectId"] for editor in current if editor.get("projectId")}
-    marker = uuid.uuid4().hex
+    marker = marker or uuid.uuid4().hex
     deadline = time.monotonic() + timeout
-    supports_marker = True
     if target:
         open_blank_project(request, target, min(timeout, 35))
     else:
-        app = native_app() if MAC else None
-        supports_marker = not MAC or bool(
-            app and plistlib.loads((app / "Contents/Info.plist").read_bytes()).get("ElkanaLaunchMarker")
-        )
-        start_app("?" + urlencode({"editor": "1", "elkanaLaunch": marker}))
+        query = {"editor": "1", "elkanaLaunch": marker}
+        if project_id:
+            query["project"] = project_id
+        start_app("?" + urlencode(query))
     while time.monotonic() < deadline:
-        fresh = [editor for editor in editors() if editor.get("projectId") not in before and editor.get("projectId")]
+        fresh = [editor for editor in editors() if editor.get("projectId") and (not target or editor["projectId"] not in before)]
         if target:
             fresh = [editor for editor in fresh if editor["editorNumber"] == target["editorNumber"]]
-        elif supports_marker:
+        else:
             fresh = [editor for editor in fresh
-                     if parse_qs(urlsplit(editor.get("url") or "").query).get("elkanaLaunch") == [marker]]
+                     if parse_qs(urlsplit(editor.get("url") or "").query).get("elkanaLaunch") == [marker]
+                     and (not project_id or editor["projectId"] == project_id)]
         if len(fresh) == 1:
             return fresh[0]
         if len(fresh) > 1:
@@ -127,12 +112,7 @@ def select_editor(editors, editor_number):
             if editor["editorNumber"] == editor_number:
                 return editor
         raise RuntimeError(f"Layerling editor {editor_number} is no longer connected.")
-    if len(editors) <= 1:
-        return editors[0] if editors else None
-    focused = [editor for editor in editors if editor.get("focused")]
-    if len(focused) == 1:
-        return focused[0]
-    raise RuntimeError("Several Layerling editors are open. Specify editorNumber to choose the window to reuse.")
+    return None
 
 
 def open_blank_project(bridge, editor, timeout):
@@ -172,13 +152,16 @@ def open_blank_project(bridge, editor, timeout):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("show", "new"), nargs="?", default="show")
-    parser.add_argument("--editor", type=int, help="the open editor number to reuse")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("--editor", type=int, help="the open editor number to reuse")
+    target.add_argument("--project-id", help="open this saved project in a dedicated window")
+    parser.add_argument("--marker", help="unique chat launch ID; reuses its connected editor on a retry")
     args = parser.parse_args()
     if args.command == "show":
         start_app()
         result = call("list_editors")
     else:
-        editor = new_project(editor_number=args.editor)
+        editor = new_project(editor_number=args.editor, project_id=args.project_id, marker=args.marker)
         result = {"editor": editor, "editorNumber": editor["editorNumber"], "projectId": editor["projectId"]}
     print(json.dumps(result, indent=1))
 

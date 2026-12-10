@@ -12,7 +12,7 @@ Cursor, Gemini CLI, Windsurf, VS Code Copilot, OpenCode):
 | Tools `~/.elkana/tools` | scad.py, check.py, render.py, slice.py, make_3mf.py, product.py, lyl.py, layerling_app.py, cad.py, elkana_config.py |
 | Layerling in `~/layerling` | local copy of the Layerling editor, built for production |
 | Layerling server at login | macOS LaunchAgent `com.elkana.layerling`; Windows Startup shortcut; Linux systemd user service `elkana-layerling` |
-| "Layerling" app | macOS `~/Applications/Layerling.app`, a native window built with swiftc (one window; `layerling_new_project` opens designs in it); Windows Start menu and desktop shortcuts to the same app launcher (Edge or Chrome) |
+| "Layerling" app | macOS `~/Applications/Layerling.app`, a native window built with swiftc (one dedicated editor per chat); Windows Start menu and desktop shortcuts to the same app launcher (Edge or Chrome) |
 | MCP connector `layerling` + the skills | `scripts/register_clients.py` adds the connector and the skills (`elkana-generate`, Layerling's `layerling-mcp-skill`) to every AI app it finds: Claude Code, Claude desktop (connector + an upload zip), Codex, Cursor, Gemini CLI, Windsurf, VS Code Copilot, OpenCode, `~/.agents/skills`. Token kept in a private file |
 | Settings `~/.elkana/config.json` | printer, nozzle, bed, materials, filaments, clearances, workspace, folder structure, tool paths |
 
@@ -119,4 +119,4 @@ Tell them, briefly and only what applies:
 - Port 3000 taken by another program: set `LAYERLING_PORT=3100` before running the installer.
 - OpenSCAD without the Manifold backend (old stable version): it still works, just slower; install the
   development snapshot for speed.
-- Updating Layerling: `git -C ~/layerling pull`, then run the installer again (it rebuilds).
+- Updating Layerling: use `layerling update` and follow `maintenance.md` to verify installation and activation.
