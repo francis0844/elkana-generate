@@ -117,15 +117,15 @@ else {
 $Venv = Join-Path $ElkanaHome 'venv'
 $VPy = Join-Path $Venv 'Scripts\python.exe'
 $venvOk = $false
-if (Test-Path $VPy) { & $VPy -c "import manifold3d, trimesh, numpy, matplotlib" 2>$null; $venvOk = ($LASTEXITCODE -eq 0) }
+if (Test-Path $VPy) { & $VPy -c "import manifold3d, trimesh, numpy, matplotlib, cv2, skimage" 2>$null; $venvOk = ($LASTEXITCODE -eq 0) }
 if ($venvOk) { Ok "Python environment ($Venv)" }
 elseif ($Check) { Miss "Python environment" }
 elseif ($Py) {
   $exe = $Py[0]; $pyArgs = @($Py | Select-Object -Skip 1)
   & $exe @pyArgs -m venv $Venv
   & $VPy -m pip install -q --upgrade pip
-  & $VPy -m pip install -q manifold3d trimesh numpy matplotlib scipy
-  if ($LASTEXITCODE -eq 0) { Done "Python environment (manifold3d, trimesh, matplotlib)" } else { Miss "Python packages: `"$VPy`" -m pip install manifold3d trimesh numpy matplotlib scipy" }
+  & $VPy -m pip install -q manifold3d trimesh numpy matplotlib scipy opencv-python-headless scikit-image
+  if ($LASTEXITCODE -eq 0) { Done "Python environment (manifold3d, trimesh, matplotlib)" } else { Miss "Python packages: `"$VPy`" -m pip install manifold3d trimesh numpy matplotlib scipy opencv-python-headless scikit-image" }
 }
 
 # ---------- 7. Tools + templates ----------

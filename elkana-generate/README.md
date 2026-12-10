@@ -21,15 +21,17 @@ delivers print-ready STLs for your printer. Works on **macOS**, **Windows** and 
 5. Tell it which filaments you have: `/elkana-generate filament` (only those colours get suggested).
 6. Make something: `/elkana-generate a hook for a 20 mm rail`.
 
+7. Turn a character picture into printable outlines: `/elkana-generate convert <picture>`.
+
 `/elkana-generate help` explains everything in detail (also in `reference/help.md`).
 
 ## What's inside
 
-- `SKILL.md`: the skill (routes `install`, `structure`, `filament`, `help`, `layerling`, `openscad`, and new designs)
+- `SKILL.md`: the skill (routes `install`, `structure`, `filament`, `help`, `convert`, `layerling`, `openscad`, and new designs)
 - `reference/`: the workflow, design rules, OpenSCAD and Layerling guides, install guide, help
 - `scripts/install.sh`, `scripts/install.ps1`: installers (idempotent; run again to update)
 - `tools/`: Python tools copied to `~/.elkana/tools` (build/check OpenSCAD designs, check STLs, render previews,
-  Bambu Studio estimates, a Layerling MCP script client)
+  Bambu Studio estimates, a Layerling MCP script client, picture-to-outline SVG)
 - `templates/`: a clearance test and an example parametric design
 - `recipes/`: specialised generators (add your own, see `recipes/README.md`)
 

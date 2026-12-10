@@ -1,7 +1,7 @@
 ---
 name: elkana-generate
-description: Design 3D-printable models (STL files) from a plain description, built live in OpenSCAD or Layerling, checked for fit, supports and filament use, and delivered in print orientation for the user's own printer, with a print-ready 3MF and product info for selling it (description, size, print hours, grams, category, two realistic product photos, zipped). Subcommands - clicker (personalized themed mechanical switch clicker), install (sets up OpenSCAD, BOSL2, Layerling, the MCP connector and the check tools on macOS, Windows or Linux, for Claude Code, Codex, Cursor, Gemini CLI, Windsurf, VS Code Copilot and OpenCode), structure (one folder for everything, organized into OpenSCAD, STL, Layerling, 3MF and Product subfolders), filament (record the filaments the user owns; only those colours are used), help (full guide), update (revise an existing design in place), layerling / openscad (choose the tool). Use whenever the user wants to create, design, model or remix something to 3D print, or types /elkana-generate or $elkana-generate.
-argument-hint: "[install | structure | filament | help | update | clicker | layerling | openscad] [design name or path] [request]"
+description: Design 3D-printable models (STL files) from a plain description, built live in OpenSCAD or Layerling, checked for fit, supports and filament use, and delivered in print orientation for the user's own printer, with a print-ready 3MF and product info for selling it (description, size, print hours, grams, category, two realistic product photos, zipped). Subcommands - convert (turn a picture of any character into a print-ready outlined SVG), clicker (personalized themed mechanical switch clicker), install (sets up OpenSCAD, BOSL2, Layerling, the MCP connector and the check tools on macOS, Windows or Linux, for Claude Code, Codex, Cursor, Gemini CLI, Windsurf, VS Code Copilot and OpenCode), structure (one folder for everything, organized into OpenSCAD, STL, Layerling, 3MF and Product subfolders), filament (record the filaments the user owns; only those colours are used), help (full guide), update (revise an existing design in place), layerling / openscad (choose the tool). Use whenever the user wants to create, design, model or remix something to 3D print, or types /elkana-generate or $elkana-generate.
+argument-hint: "[install | structure | filament | help | update | convert | clicker | layerling | openscad] [design name, picture or path] [request]"
 ---
 
 # elkana-generate
@@ -25,6 +25,7 @@ Reference paths are relative to this skill's folder.
 
 | First word | What to do | Read |
 |---|---|---|
+| `convert` | Turn a picture of a character into an outlined SVG with lines wide enough to print. No concept previews or CAD | `reference/convert.md` |
 | `clicker` | Create a themed mechanical clicker with a switch for each letter and the theme motif, up to three colors, directly in live Layerling | `recipes/clicker.md` |
 | `install` | Set up or repair everything on this computer, ask the printer questions, then guide the user | `reference/install.md` |
 | `structure` | Choose the one folder for all files (subfolders OpenSCAD, STL, Layerling, 3MF, Product) | `reference/structure.md` |
@@ -58,7 +59,7 @@ print plates feed print checks, print STLs and slicer output. See `reference/lay
   materials, fit clearances, workspace folder and the paths of every tool. Show them with
   `<python> <tools>/elkana_config.py` and change them with `... elkana_config.py set key=value`.
 - `<python>` = `~/.elkana/venv/bin/python` (Windows `%USERPROFILE%\.elkana\venv\Scripts\python.exe`).
-- `<tools>` = `~/.elkana/tools` (`scad.py`, `check.py`, `render.py`, `slice.py`, `make_3mf.py`, `product.py`, `lyl.py`, `layerling_app.py`, `cad.py`).
+- `<tools>` = `~/.elkana/tools` (`scad.py`, `check.py`, `render.py`, `slice.py`, `make_3mf.py`, `product.py`, `lyl.py`, `layerling_app.py`, `cad.py`, `outline.py`).
 - Designs: in the user's root folder (`structure`): `<root>/OpenSCAD`, `/STL` (+ preview.png), `/Layerling`,
   `/3MF` and `/Product`, one subfolder per design inside each. Get a design's exact paths with
   `<python> <tools>/elkana_config.py paths <name> --make`. Without a root folder, everything goes to
@@ -67,6 +68,7 @@ print plates feed print checks, print STLs and slicer output. See `reference/lay
   when a root folder is set, the printer is a Bambu Lab and Bambu Studio is installed.
 - Filaments: the user's spools (`filaments` in the settings); colours are picked only from these.
 - Product info lives in `<root>/Product/<name>/` (product.md, product.json and images).
+  Outlined SVGs from `convert` go to `<root>/SVG/<name>/`.
   Product archives go to `<root>/Product ZIPs/<name>_product.zip`. Use the `product_zip` path from
   `elkana_config.py paths`. Shop name, link and categories are in `shop` in the settings.
 

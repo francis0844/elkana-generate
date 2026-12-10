@@ -109,12 +109,12 @@ fi
 
 # ---------- 6. Python environment for checks + previews ----------
 VPY="$ELKANA_HOME/venv/bin/python"
-if [ -x "$VPY" ] && "$VPY" -c 'import manifold3d, trimesh, numpy, matplotlib' 2>/dev/null; then ok "Python environment ($ELKANA_HOME/venv)"
+if [ -x "$VPY" ] && "$VPY" -c 'import manifold3d, trimesh, numpy, matplotlib, cv2, skimage' 2>/dev/null; then ok "Python environment ($ELKANA_HOME/venv)"
 elif [ $CHECK = 1 ]; then miss "Python environment"
 elif [ -n "$PY" ]; then
   "$PY" -m venv "$ELKANA_HOME/venv" && "$VPY" -m pip install -q --upgrade pip 2>>"$ELKANA_HOME/pip.log" && \
-  "$VPY" -m pip install -q manifold3d trimesh numpy matplotlib scipy 2>>"$ELKANA_HOME/pip.log" && done_ "Python environment (manifold3d, trimesh, matplotlib)" \
-  || miss "Python packages: $VPY -m pip install manifold3d trimesh numpy matplotlib scipy (log: $ELKANA_HOME/pip.log)"
+  "$VPY" -m pip install -q manifold3d trimesh numpy matplotlib scipy opencv-python-headless scikit-image 2>>"$ELKANA_HOME/pip.log" && done_ "Python environment (manifold3d, trimesh, matplotlib)" \
+  || miss "Python packages: $VPY -m pip install manifold3d trimesh numpy matplotlib scipy opencv-python-headless scikit-image (log: $ELKANA_HOME/pip.log)"
 fi
 
 # ---------- 7. Tools + templates ----------

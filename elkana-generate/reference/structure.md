@@ -13,6 +13,7 @@ Run it again any time to see or change the folder; install asks it too.
   3MF/<name>/<name>_print.json           the recommended print settings (see print-settings.md)
   Product/<name>/product.md, product.json, images/   product info for selling it (product.md)
   Product ZIPs/<name>_product.zip                    packaged product info and photos
+  SVG/<name>/<name>.svg, .png, _check.png            outlined character art (made by `convert`)
 ```
 
 Settings: `folders.root`, `folders.per_design` (default true: the `<name>/` subfolders) and
