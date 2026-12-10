@@ -26,7 +26,7 @@ In **Claude Code** type them as shown. In **Codex** write `$elkana-generate` ins
 | `/elkana-generate structure` | Choose one folder for all your files. It's organized into `OpenSCAD`, `STL`, `Layerling`, `3MF` and `Product` subfolders, with a subfolder per design in each. Run it again any time to see or change it. |
 | `/elkana-generate filament` | Tell it which filament spools you have (material + colour). From then on the AI suggests and uses only those colours. Run it again whenever you buy or use up a spool: it updates the list. |
 | `/elkana-generate clicker [brief]` | Give the name, then the theme. Watch the model take shape directly in Layerling. Each letter and the theme motif clicks independently. Up to three filament colors. |
-| `/elkana-generate regenerate <STL or 3MF> [brief]` | Inspect the reference, suggest improvements and build an original design directly in Layerling. The product ZIP includes two renders of the finished design and the listing details. |
+| `/elkana-generate regenerate <STL or 3MF> [brief]` | Use the reference to understand the job and required fits. Propose a fresh product concept and build it from scratch in Layerling. The product ZIP includes two renders of the finished design and the listing details. |
 | `/elkana-generate convert <picture> [size]` | Turn a picture of any character into an outlined SVG (and transparent PNG) with lines wide enough to print, at a real mm size. |
 | `/elkana-generate help` | This guide. |
 
@@ -36,6 +36,7 @@ Examples:
 /elkana-generate a phone stand for an iPhone 16 Pro Max, adjustable angle
 /elkana-generate openscad a stackable drawer, 80 mm wide and 40 mm high
 /elkana-generate layerling a minimalist pen cup with my initials
+/elkana-generate regenerate remote_tray.3mf design a compact way to store the same remotes
 /elkana-generate openscad clearance test
 /elkana-generate update desk_hook make the opening 22 mm
 /elkana-generate convert C:\Pictures\my_character.png 34 mm

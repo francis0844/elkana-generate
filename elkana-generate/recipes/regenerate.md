@@ -2,15 +2,17 @@
 
 Use `regenerate <reference.stl or reference.3mf> [brief]` with an attachment or local path. This command creates a new design. An explicit regenerate request takes precedence over the same-chat update shortcut.
 
-## Read the reference and choose improvements
+## Turn the reference into a design brief
 
 Inspect the source read-only. For STL, inspect the mesh bounds and connected shells. STL units are implicit, so confirm scale if a fit-critical measurement is ambiguous. For 3MF, inspect the model units, build items, component transforms and printable objects. Keep plate layouts distinct from assembled dimensions. If the file is missing, unreadable or contains only sliced toolpaths, ask for a geometry-bearing export.
 
-Summarize what the object does and which measured interfaces must fit. Suggest a few concrete changes tied to the reference and the user's brief, such as improved finger access, a stronger joint or a useful new feature. Say which changes you are building and proceed directly unless an unresolved functional requirement needs the user's decision.
+Describe the job the product does, who uses it and any dimensions that matter for compatibility. Carry forward the user's requirements and the interfaces needed for fit. Treat the reference's silhouette, proportions, layout and construction as open design decisions.
+
+Propose an original concept in a sentence: explain how its form and arrangement serve that job. Suggest useful features within that concept and proceed with the chosen direction directly in Layerling. For example, a reference tray that stores remotes flat might inspire a stepped upright dock with open-front cradles that expose each remote's controls. If the user needs flat storage, develop a different concept within that constraint.
 
 ## Build in live Layerling
 
-Follow `../reference/layerling.md` to create one editable project under a fresh design name. Build the chosen features from new geometry. Use the input only for inspection, measurement and comparison. Keep its mesh, embedded thumbnails and slicer settings out of the deliverables. Give the new design its own form, structure or function beyond changes to color or scale. Skip AI image generation and the concept-preview approval step. Let the user watch the design take shape in the editor.
+Follow `../reference/layerling.md` to create one editable project under a fresh design name. Start with an empty scene and construct the new product from editable geometry. Use the input only for inspection, measurement and comparison. Keep its mesh, embedded thumbnails and slicer settings out of the deliverables. Before export, compare the assembled views and name the defining design decision visible in the new product. If it still reads as the reference with local edits or added accessories, revisit the overall form, layout or construction while preserving the required fits. Skip AI image generation and the concept-preview approval step. Let the user watch the design take shape in the editor.
 
 Apply the standard design, mechanical and print checks to the new model. Save the editable project, export the print-oriented STLs and produce the configured 3MF from the new print plates. Use the new assembly and slice for dimensions, print time and filament usage.
 

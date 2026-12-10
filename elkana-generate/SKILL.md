@@ -25,7 +25,7 @@ Reference paths are relative to this skill's folder.
 
 | First word | What to do | Read |
 |---|---|---|
-| `regenerate` | Use a supplied STL or 3MF as a reference for an original design in live Layerling | `recipes/regenerate.md` |
+| `regenerate` | Read the purpose and fit requirements from an STL or 3MF, then design a new product from scratch in live Layerling | `recipes/regenerate.md` |
 | `convert` | Turn a picture of a character into an outlined SVG with lines wide enough to print. No concept previews or CAD | `reference/convert.md` |
 | `clicker` | Create a themed mechanical clicker with a switch for each letter and the theme motif, up to three colors, directly in live Layerling | `recipes/clicker.md` |
 | `install` | Set up or repair everything on this computer, ask the printer questions, then guide the user | `reference/install.md` |
