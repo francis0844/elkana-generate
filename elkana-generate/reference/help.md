@@ -4,11 +4,10 @@
 for a 20 mm rail", "a stackable drawer 80 mm wide") and the AI:
 
 1. **Asks** the questions needed to understand the design, including fit, size, materials and colours.
-2. **For clickers, opens the live Layerling project immediately after the brief. For other designs, shows two realistic concept previews** for approval before creating or editing CAD. One shows the
+2. **For clickers and regenerate requests, opens the live Layerling project immediately after the brief. For other designs, shows two realistic concept previews** for approval before creating or editing CAD. One shows the
    product in real-world use, and the other shows the same design from another angle.
 3. **Builds the model** in OpenSCAD or Layerling. Checks fit, bed size, supports and filament.
-4. **Delivers** print-ready STLs, a 3MF when configured, and the product package with the same approved
-   two images.
+4. **Delivers** print-ready STLs, a 3MF when configured, and the product package with the images specified by the selected workflow.
 
 You slice and print it yourself: it never sends anything to your printer.
 
@@ -27,6 +26,7 @@ In **Claude Code** type them as shown. In **Codex** write `$elkana-generate` ins
 | `/elkana-generate structure` | Choose one folder for all your files. It's organized into `OpenSCAD`, `STL`, `Layerling`, `3MF` and `Product` subfolders, with a subfolder per design in each. Run it again any time to see or change it. |
 | `/elkana-generate filament` | Tell it which filament spools you have (material + colour). From then on the AI suggests and uses only those colours. Run it again whenever you buy or use up a spool: it updates the list. |
 | `/elkana-generate clicker [brief]` | Give the name, then the theme. Watch the model take shape directly in Layerling. Each letter and the theme motif clicks independently. Up to three filament colors. |
+| `/elkana-generate regenerate <STL or 3MF> [brief]` | Inspect the reference, suggest improvements and build an original design directly in Layerling. The product ZIP includes two renders of the finished design and the listing details. |
 | `/elkana-generate convert <picture> [size]` | Turn a picture of any character into an outlined SVG (and transparent PNG) with lines wide enough to print, at a real mm size. |
 | `/elkana-generate help` | This guide. |
 

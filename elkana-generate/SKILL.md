@@ -1,13 +1,13 @@
 ---
 name: elkana-generate
-description: Design 3D-printable models (STL files) from a plain description, built live in OpenSCAD or Layerling, checked for fit, supports and filament use, and delivered in print orientation for the user's own printer, with a print-ready 3MF and product info for selling it (description, size, print hours, grams, category, two realistic product photos, zipped). Subcommands - convert (turn a picture of any character into a print-ready outlined SVG), clicker (personalized themed mechanical switch clicker), install (sets up OpenSCAD, BOSL2, Layerling, the MCP connector and the check tools on macOS, Windows or Linux, for Claude Code, Codex, Cursor, Gemini CLI, Windsurf, VS Code Copilot and OpenCode), structure (one folder for everything, organized into OpenSCAD, STL, Layerling, 3MF and Product subfolders), filament (record the filaments the user owns; only those colours are used), help (full guide), update (revise an existing design in place), layerling / openscad (choose the tool). Use whenever the user wants to create, design, model or remix something to 3D print, or types /elkana-generate or $elkana-generate.
-argument-hint: "[install | structure | filament | help | update | convert | clicker | layerling | openscad] [design name, picture or path] [request]"
+description: Design printable models in live Layerling or OpenSCAD and deliver checked STLs, a configured 3MF and a product ZIP with images and listing details. Use regenerate for an original Layerling design inspired by an STL or 3MF, update for an existing design, clicker for themed mechanical switch clickers, and convert for printable SVG outlines from pictures. Other commands select the CAD tool, install or repair the tools and connectors, organize the workspace, record filament or show help.
+argument-hint: "[install | structure | filament | help | update | regenerate | convert | clicker | layerling | openscad] [design name, picture or path] [request]"
 ---
 
 # elkana-generate
 
 Turns "I need a ..." into print-ready STL files. Ask the design questions, then show two photorealistic
-concept previews and wait for explicit approval before creating or editing the CAD model. Clickers and their revisions follow the live Layerling workflow in `recipes/clicker.md`, skip AI images and begin CAD directly. The two-image approval workflow applies
+concept previews and wait for explicit approval before creating or editing the CAD model. Clickers and their revisions follow the live Layerling workflow in `recipes/clicker.md`, skip AI images and begin CAD directly. Regenerate starts directly in Layerling and uses finished-model renders for the product ZIP. The two-image approval workflow applies
 to other new designs, the `update` command and same-chat revisions, in every AI client. Use
 `reference/product.md` for the two-image budget and preview review. After approval, build and check the
 model in OpenSCAD or Layerling and deliver the print-ready files.
@@ -25,6 +25,7 @@ Reference paths are relative to this skill's folder.
 
 | First word | What to do | Read |
 |---|---|---|
+| `regenerate` | Use a supplied STL or 3MF as a reference for an original design in live Layerling | `recipes/regenerate.md` |
 | `convert` | Turn a picture of a character into an outlined SVG with lines wide enough to print. No concept previews or CAD | `reference/convert.md` |
 | `clicker` | Create a themed mechanical clicker with a switch for each letter and the theme motif, up to three colors, directly in live Layerling | `recipes/clicker.md` |
 | `install` | Set up or repair everything on this computer, ask the printer questions, then guide the user | `reference/install.md` |
@@ -45,7 +46,7 @@ Always read `reference/design-rules.md` before designing anything: it holds the 
 For connectors, moving parts and closures, also read `reference/mechanical.md`.
 For the 3MF and its print settings read `reference/print-settings.md`; for colours, the user's filaments
 (`elkana_config.py filament`, see `reference/filament.md`); for the product info (shop text, pictures,
-zip) read `reference/product.md`. Reuse the approved preview pair as the product images.
+zip) read `reference/product.md`. For designs with approved concept previews, reuse that pair as the product images.
 
 ## Layerling projects
 

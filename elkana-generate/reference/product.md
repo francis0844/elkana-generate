@@ -80,7 +80,7 @@ from the print settings. `product.md` lists them ("colours: Black (Bottle), Whit
 
 ## Preview the product before CAD
 
-Run this step for new designs and for updates, including same-chat changes to a finished model. After
+For `regenerate`, follow the finished-model render and packaging steps in `../recipes/regenerate.md`. For other workflows that require concept previews, run this step for new designs and for updates, including same-chat changes to a finished model. After
 clarifying the brief, use the current client's image generator. In Codex, use the built-in image tool.
 On an update, use existing product photos or other available views as references and describe the
 requested change. For a new design, use the clarified brief and any user-supplied references.
