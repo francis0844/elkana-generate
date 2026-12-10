@@ -6,18 +6,43 @@
 
 Writes <root>/3MF/<name>/<name>_<MATERIAL>.3mf (sliced by Bambu Studio, plates arranged, ready to send
 to the printer), using the design's recommended print settings from <root>/3MF/<name>/<name>_print.json
-when it exists (they are saved inside the 3MF). If the design has product info, its print time and
+when it exists (they are saved inside the 3MF). Parts in different colours get a 3MF per colour:
+print settings "part_colours", then product.json pieces.<part>.colour, then the part's colour in the
+Layerling project when it is one of your filaments. If the design has product info, its print time and
 grams are refreshed too. Needs a root folder (`/elkana-generate structure`),
 a Bambu Lab printer and Bambu Studio.
 """
 import argparse
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from elkana_config import PRINTER, design_paths, threemf_enabled  # noqa: E402
+from elkana_config import CFG, PRINTER, design_paths, threemf_enabled  # noqa: E402
+from product import _key, layerling_colours  # noqa: E402
+
+
+def part_colours(dp, stems, material, source=None):
+    """{stem: colour} for slice.py --colours. product.json wins; the design source's colours (`source`
+    {stem: hex}, else the Layerling project) count only when they are one of the user's filaments, so
+    preview-only colours never split the files."""
+    info = json.loads(dp["product_json"].read_text(encoding="utf-8")) if dp["product_json"].exists() else {}
+    pieces = info.get("pieces") or {}
+    spools = {str(f.get("hex", "")).lower() for f in CFG.get("filaments", [])
+              if str(f.get("material", "")).lower() == material.split("-")[0]}
+    if source is None:
+        lyl = layerling_colours(dp)
+        source = {s: lyl.get(_key(s)) for s in stems}
+    out = {}
+    for s in stems:
+        p = pieces.get(s) or pieces.get(re.sub(r"_\d+$", "", s)) or {}
+        if p.get("colour"):
+            out[s] = p["colour"]
+        elif str(source.get(s) or "").lower() in spools:
+            out[s] = source[s]
+    return out
 
 
 def main():
@@ -45,6 +70,7 @@ def main():
         print(f"note: no print settings file {ps}; using the printer's standard profile")
     if a.quality:
         cmd += ["--quality", a.quality]
+    cmd += ["--colours", json.dumps(part_colours(dp, [pathlib.Path(s).stem for s in stls], mat))]
     r = subprocess.run(cmd + [str(out), *stls])
     if r.returncode == 0 and dp["product_json"].exists():
         # print time and grams changed: refresh the product info (text only, the pictures stay)

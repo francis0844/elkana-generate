@@ -182,6 +182,9 @@ def main():
             cmd += ["--settings", str(ps)]
         else:
             print(f"  note: no print settings file {ps}; 3MF uses the standard profile")
+        from make_3mf import part_colours
+        cmd += ["--colours", json.dumps(part_colours(dp, parts, mat, {p: colors[i] for i, p in enumerate(parts)
+                                                                      if i < len(colors)}))]
         r = subprocess.run(cmd + [str(out3), *[str(stl_dir / f"{p}.stl") for p in parts]], capture_output=True, text=True)
         print("  3MF:" if r.returncode == 0 else "  3MF FAILED:", (r.stdout + r.stderr).strip().replace("\n", "\n    "))
     if ok and not a.no_product and CFG.get("shop", {}).get("product_info", True):

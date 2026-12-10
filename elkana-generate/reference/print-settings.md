@@ -18,6 +18,7 @@ settings in the report, so the user can set them in their slicer.
  "supports": false, "brim": false, "ironing": false,
  "plate": "textured", "seam": "aligned",
  "nozzle_temp": null, "bed_temp": null,
+ "part_colours": {},
  "bambu": {},
  "why": {"walls": "3 walls: the drawer rails take the load", "infill": "..."}
 }
@@ -37,6 +38,7 @@ settings in the report, so the user can set them in their slicer.
 | `plate` | textured / smooth / cool / engineering | the bed type |
 | `seam` | aligned / nearest / back / random | `seam_position` |
 | `nozzle_temp`, `bed_temp` | only to change the filament's default | filament temperatures |
+| `part_colours` | `{"<stl name>": spool colour or #hex}`, only for parts not in the main colour | a 3MF per colour |
 | `bambu` | any other Bambu Studio process key, e.g. `{"wall_generator": "arachne"}` | as given |
 | `why` | one short reason per non-default choice | (for the report only) |
 
@@ -66,5 +68,10 @@ Leave out what should stay at the printer's profile default.
   `make_3mf.py` for Layerling designs.
 - Show the main choices in the plan (one line), and in the delivery report list each setting with its
   `why`. If the user changes a setting later, update the file and re-run `make_3mf.py <name>` (no rebuild).
-- One 3MF per design uses one filament. If parts have different colours, the 3MF uses the main colour; tell
-  the user which parts to print in the accent colour (or, with an AMS, to assign them in Bambu Studio).
+- Each 3MF uses one filament. When parts differ in colour, `make_3mf.py` and `scad.py` write one 3MF per
+  colour: `<name>_<MATERIAL>.3mf` for the main colour and `<name>_<MATERIAL>_<Colour>.3mf` for each other
+  one, listed in `<name>_<MATERIAL>.files.json`; product time and grams cover all of them. Tell the user
+  which file holds which parts. A part's colour comes from `part_colours` in the settings file
+  (`{"drawer": "White"}`), then `pieces.<part>.colour` in product.json, then its Layerling or OpenSCAD colour
+  when that is one of the user's filaments. Don't merge colours into one multi-plate 3MF from the command
+  line: Bambu Studio records the wrong filament for every plate not on filament 1.

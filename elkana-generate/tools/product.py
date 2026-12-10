@@ -78,6 +78,20 @@ def read_3mf(path):
     return plates
 
 
+def read_colour_set(path):
+    """read_3mf of a design's 3MF plus the other-colour files slice.py listed in <stem>.files.json."""
+    path = pathlib.Path(path)
+    manifest = path.with_name(path.stem + ".files.json")
+    files = [path]
+    if manifest.exists():
+        names = json.loads(manifest.read_text(encoding="utf-8"))
+        files += [path.with_name(n) for n in names if n != path.name and path.with_name(n).exists()]
+    plates = [p for f in files for p in read_3mf(f)]
+    for i, p in enumerate(plates, 1):
+        p["plate"] = i
+    return plates
+
+
 def spool_hex(name, material=None):
     for f in CFG.get("filaments", []):
         if f.get("colour", "").lower() == str(name).lower() and (not material or f.get("material", "").upper() == material.upper()):
@@ -298,7 +312,7 @@ def main():
     tdir = dp["threemf_dir"]
     cands = [tdir / f"{name}_{material}.3mf"] + sorted(tdir.glob("*.3mf"), key=lambda p: -p.stat().st_mtime)
     threemf = next((c for c in cands if c.exists()), None)
-    plates = read_3mf(threemf) if threemf else []
+    plates = read_colour_set(threemf) if threemf else []
     if plates:
         secs, grams = sum(p["seconds"] for p in plates), sum(p["grams"] for p in plates)
         printinfo = {"source": threemf.name, "hours": round(secs / 3600, 2), "time": fmt_time(secs),
