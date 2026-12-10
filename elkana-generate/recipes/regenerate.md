@@ -8,6 +8,10 @@ Inspect the source read-only. For STL, inspect the mesh bounds and connected she
 
 Describe the job the product does, who uses it and any dimensions that matter for compatibility. Carry forward the user's requirements and the interfaces needed for fit. Treat the reference's silhouette, proportions, layout and construction as open design decisions.
 
+When a reference mechanism suits the brief, recreate its moving parts as editable Layerling geometry. Preserve the relationships that make it work, such as a hinge's pivot axis, mating profiles, stop angle and retention. Design the surrounding body, layout and user-facing features independently. For example, a new flip-down organizer can use the reference hinge and opening stop while giving the bin a different shape, mounting layout and finger grip.
+
+Follow `../reference/mechanical.md` to check the rebuilt mechanism in its new housing. Measure the reference clearances, adapt them to the printer and material where needed, and check assembly access, retention and interference throughout the full travel. Identify which fits still need a physical test.
+
 Propose an original concept in a sentence: explain how its form and arrangement serve that job. Suggest useful features within that concept and proceed with the chosen direction directly in Layerling. For example, a reference tray that stores remotes flat might inspire a stepped upright dock with open-front cradles that expose each remote's controls. If the user needs flat storage, develop a different concept within that constraint.
 
 ## Build in live Layerling
