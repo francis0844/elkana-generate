@@ -103,11 +103,15 @@ def _bridge_report():
     """What the local Layerling server itself reports, for a useful error message."""
     import os
     import urllib.request
-    base = os.environ.get("LAYERLING_URL") or "http://127.0.0.1:3000"
+    paths = CFG["paths"]
+    base = os.environ.get("LAYERLING_URL") or paths.get("layerling_url") or "http://127.0.0.1:3000"
     req = urllib.request.Request(base.rstrip("/") + "/api/layerling-mcp")
-    tok = HOME / "layerling-token"
-    if tok.exists():
-        req.add_header("Authorization", "Bearer " + tok.read_text(encoding="utf-8").strip())
+    token = os.environ.get("LAYERLING_MCP_TOKEN", "").strip()
+    tok = pathlib.Path(paths.get("layerling_token_file") or HOME / "layerling-token")
+    if not token and tok.is_file():
+        token = tok.read_text(encoding="utf-8").strip()
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
     try:
         with urllib.request.urlopen(req, timeout=5) as r:
             n = len(json.loads(r.read().decode("utf-8")).get("editors", []))

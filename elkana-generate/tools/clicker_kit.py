@@ -236,24 +236,35 @@ class Clicker:
         self.slug = slug or title.lower().replace(' ', '_').replace('-', '_')
         self.base, self.cap = [], []          # [(slot, Manifold), ...] in painting order
         self._art = {}                        # id(part) -> art, so inlays survive the housing rebuild
-        self.eyelet_side = 1                  # +1 right, -1 left
-        self.eyelet_y = 1.7
+        self.eyelet_side = 1                  # +1 right, -1 left, 'back' (+y) or 'front' (-y)
+        self.eyelet_y = 1.7                   # eyelet position along the edge for left/right
+        self.eyelet_x = 0.0                   # ... and for back/front
+        self.view = 'front'                   # 'front': stands up, seen from -y; 'top': lies on its back,
+                                              # face and button point up (+z), seen from above
 
     # Flush artwork: project a front-view outline onto the surface so it prints as a shallow
     # inlay in its own colour, never a raised sticker or a detail that wraps down the sides.
-    def inlay(self, parts, slot, art, depth=1.65, proud=.143):
-        """proud: how far the art stands out of the curved surface (0.143 mm reads crisply; 0 = flush)."""
+    def inlay(self, parts, slot, art, depth=1.65, proud=.143, view='front'):
+        """proud: how far the art stands out of the curved surface (0.143 mm reads crisply; 0 = flush).
+        view 'front': art is drawn in the front (x, z) plane and projected onto the -y face.
+        view 'top': art is drawn in the (x, y) plan and projected down onto the upward face."""
         g = union([m for _, m in parts])
         skin = art.extrude(depth).refine_to_length(1.6).to_mesh64()
         pts = np.array(skin.vert_properties[:, :3])
         verts = []
-        for x, z, d in pts:
-            hits = g.ray_cast([x, -40, z], [x, 40, z])
-            front = hits[0].position[1] if hits else -8
-            verts.append([x, front + 1.435 - d * 4.3, z])
+        for u, v, d in pts:
+            if view == 'top':
+                hits = g.ray_cast([u, v, 90], [u, v, -40])
+                top = hits[0].position[2] if hits else 8
+                verts.append([u, v, top - 1.435 + d * 4.3])
+            else:
+                hits = g.ray_cast([u, -40, v], [u, 40, v])
+                front = hits[0].position[1] if hits else -8
+                verts.append([u, front + 1.435 - d * 4.3, v])
         relief = M(md.Mesh64(np.array(verts), np.array(skin.tri_verts, dtype=np.uint64)))
-        parts.append((slot, relief ^ (g.translate([0, -proud, 0]) if proud else g)))
-        self._art[id(parts[-1][1])] = (slot, art, parts is self.base)
+        shift = [0, 0, proud] if view == 'top' else [0, -proud, 0]
+        parts.append((slot, relief ^ (g.translate(shift) if proud else g)))
+        self._art[id(parts[-1][1])] = (slot, art, view)
         return parts[-1][1]
 
     def _mechanics(self):
@@ -286,19 +297,33 @@ class Clicker:
         rebuilt = [(b[0][0], liner)]
         for col, mesh in b:
             if id(mesh) in self._art:
-                slot, art, _ = self._art[id(mesh)]
-                self.inlay(rebuilt, slot, art)
+                slot, art, view = self._art[id(mesh)]
+                self.inlay(rebuilt, slot, art, view=view)
             else:
                 rebuilt.append((col, mesh))
         b = rebuilt
         # Keyring eyelet on the fixed base, clear of the sculpt.
         s = self.eyelet_side
-        xs = [m.bounding_box()[3] if s > 0 else -m.bounding_box()[0] for _, m in b]
-        rx = s * max(19.4, max(xs) + .9)
-        hy = self.eyelet_y
         a, d, h = EYELET
-        eye_shape = ell(rx, hy, a, d) + C.batch_hull([ell(rx - s * 5.5, hy, 3.4, 4), ell(rx, hy, 3.4, 4)])
-        b.append((b[0][0], ex(eye_shape, 0, h)))
+        if s in ('back', 'front'):
+            # On the back (+y) or front (-y) edge, at x = eyelet_x, just past the outline there.
+            sy = 1 if s == 'back' else -1
+            rx = self.eyelet_x
+            plan = union([m for _, m in b]).project().to_polygons()
+            near = [sy * p[1] for loop in plan for p in loop if abs(p[0] - rx) < 3.0]
+            hy = sy * (max(near) + 2.5)
+            eye_shape = ell(rx, hy, d, a) + C.batch_hull([ell(rx, hy - sy * 5.5, 4, 3.4), ell(rx, hy, 4, 3.4)])
+        else:
+            xs = [m.bounding_box()[3] if s > 0 else -m.bounding_box()[0] for _, m in b]
+            rx = s * max(19.4, max(xs) + .9)
+            hy = self.eyelet_y
+            eye_shape = ell(rx, hy, a, d) + C.batch_hull([ell(rx - s * 5.5, hy, 3.4, 4), ell(rx, hy, 3.4, 4)])
+        # The eyelet takes the colour of the body it grows out of, so it adds no colour changes.
+        eye_solid = ex(eye_shape, 0, h)
+        touch = {}
+        for col, mesh in b:
+            touch[col] = touch.get(col, 0) + (mesh ^ eye_solid).volume()
+        b.append((max(touch, key=touch.get) if max(touch.values()) > 0 else b[0][0], eye_solid))
         hole = ex(ell(rx, hy, HOLE_D / 2, HOLE_D / 2), -1, 60)
         base, base_regions = weld(b, cut + hole + floorcut)
         return base, base_regions, cap, cap_regions, (rx, hy)
@@ -311,7 +336,7 @@ class Clicker:
         base, bregions, cap, cregions, eyelet = self._mechanics()
         problems = check(base, cap)
         record = dict(title=self.title, slug=self.slug, category=self.category, palette=self.palette,
-                      eyelet=list(eyelet), parts=[], problems=problems)
+                      eyelet=list(eyelet), view=self.view, parts=[], problems=problems)
         for typ, solid, regions in [('base', base, bregions), ('cap', cap, cregions)]:
             name = f'{self.slug}_{typ}'
             tm = write(solid, stl_dir / f'{name}.stl')

@@ -39,6 +39,44 @@ Ask only what is missing, in one round with recommended defaults:
   things that can be made cute. No Christmas or other seasonal decor unless asked.
 - Name every design with a short, cute title ("Pleated Bao", "Reed Capybara").
 
+**Vary the clicker type: the button belongs to the object**
+The user rejected collections where every design is the same "round base + head cap". The press must be
+the part of the object that would move or invite a poke, on a body shaped freely for that object. Mix
+these types in every collection (no type more than about a third of it):
+
+| Type | What you press | Examples |
+|---|---|---|
+| Character head | The head on a body | animals, people, monsters |
+| Object-in-holder | The thing pushed back into its holder | toast in a toaster, lava in a volcano, a dragon in its egg |
+| One-of-many | One item among fixed copies | one donut in a box, one egg in a carton, one paw bean |
+| Shell or back | The shell, roof or back on a body | snail shell, turtle shell, house roof |
+| Food stack | The top layer | burger bun, nigiri fish, cake slice, sandwich |
+| Front-press | A big button, face or door on the top of a body lying flat | game pad, washing machine door, cat face, phone screen |
+| Flower or centre | The middle of something radial | flower centre, cupcake top, ice cream scoop in a cone |
+
+- The base can be any shape the object needs: a toaster box, a mountain, a rice block, a long snail body,
+  a flat controller. The switch need not be in the middle of the body (`k.eyelet_x`, off-centre
+  bodies such as the donut box with its fixed mini donut next to the press).
+- **Front-press designs** are modelled lying on their backs: the face, door or button points up (+z) and
+  the art is drawn in the (x, y) plan. Set `view='top'` on the inlays and on the design so the renders
+  look from above.
+- Add play details that make sense for the object: a toaster lever, sesame seeds, sprinkles, toe beans,
+  water and a sock behind a washer door, drips on lava.
+
+**Shape limits for free-form clickers (from the kit)**
+- The cap needs at least about 11.3 mm radius at its skirt (z 0) and 21.8 mm width wherever it covers the
+  kit's internal cone (z 0–7.5); thinner caps show the cone. Keep the cap's ceiling at z ≥ 8.2.
+- The base always gets a liner collar to z 17.35 around the cap. A cap that is wide low down (below about
+  cap z 5.4 for a 17.4 mm base) makes that collar grow, so widen the cap only above that height, with a
+  narrower neck below (the nigiri's white rice neck under the fish).
+- Anything below a wide cap overhang needs at least 4 mm of gap for the press travel.
+- Longest side 30–45 mm including the eyelet. Move the eyelet to the back or front
+  (`k.eyelet_side = 'back'` / `'front'`, `k.eyelet_x`) when the sides are busy. It takes the colour of
+  the base part it touches most.
+- Keep the base at most about 26 mm tall: taller bases fail Bambu's by-object "too tall" check in single
+  orders (an open donut-box lid at 34 mm did).
+- A collection where each design has its own palette gets one plate per design (`category = title`).
+
 **Colour and AMS (up to 3 colours, fewest filament changes)**
 - At most **3 colours per clicker**. In bulk, every clicker on one plate shares the **same 3-spool
   palette**, so the AMS is loaded once per plate. Pick only from the user's filaments in the chosen
@@ -112,6 +150,10 @@ for r in records: print(r['title'], r['assembled_mm'], r['problems'], check_regi
   cap is modelled in its own frame with its open skirt at z = 0. Parts are lists of `(slot, solid)`: a
   later solid takes its own colour where it overlaps an earlier one.
 - `k.eyelet_side = -1` puts the keyring eyelet on the left when the right side is busy (a tail or arm).
+  `'back'` or `'front'` puts it on the back (+y) or front (-y) edge at `k.eyelet_x`.
+- `k.inlay(parts, slot, art, view='top')` projects art drawn in the (x, y) plan down onto the top
+  surface, for front-press designs; the default `view='front'` wraps art drawn in (x, z) onto the front.
+  Set `k.view = 'top'` so the record and renders use the top view.
 - `build()` welds the colours, cuts all the mechanics, checks the part and exports
   `<stl_dir>/<slug>_base.stl` and `_cap.stl`, plus one STL per colour region for the AMS.
 - **Every design must come back with `problems == []` and `check_regions(r) == []`**: one piece per part,
@@ -132,7 +174,11 @@ This makes **one** `.lyl` with one print plate per category and one or more asse
 (every clicker with its cap seated), and saves it. Each base and cap is one multicolour object, printed
 upright. Bulk collections use 3 to 5 designs per category plate (5 is the
 maximum, so split a bigger category). A single clicker gets one print plate plus the reference plate.
-The import resumes if it stops. To revise designs, delete their old objects, rebuild them, and run
+The import resumes if it stops, but if the editor fell asleep or lost its connection partway, a
+resumed run can leave half-grouped pieces and caps off their bases. Afterwards, `list_objects` must show
+exactly one `<Title> Base` and one `<Title> Cap` per design on the print plates (no `Group` or `c1`
+names), and every assembled cap at the same x/y as its base, raised 16.2 mm. If not, delete every object,
+remove `source/data.layerling.json` and import again from the start. To revise designs, delete their old objects, rebuild them, and run
 again with `--only <slug> ...`. Capture each plate (`capture_image`) and show the user.
 
 ## 5. Print files (AMS, PETG, Bambu)
