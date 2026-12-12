@@ -144,8 +144,8 @@ def rot(shape, a):
 
 
 def both(fn):
-    """Mirror a feature: fn(-1) + fn(1)."""
-    return unite(fn(-1), fn(1))
+    """Mirror a feature: fn(-1) + fn(1) (3D solids or 2D outlines)."""
+    return fn(-1) + fn(1)
 
 
 def radial(count, fn):
@@ -207,8 +207,15 @@ def weld(items, cut):
     return total, {k: v - cut for k, v in regions.items()}
 
 
+def clean(m, min_vol=.01):
+    """Drop zero-volume slivers left by booleans and simplification."""
+    pieces = m.decompose()
+    keep = [p for p in pieces if p.volume() > min_vol]
+    return m if len(keep) == len(pieces) else union(keep)
+
+
 def write(m, path, tol=.002):
-    me = m.simplify(tol).to_mesh()
+    me = clean(clean(m).simplify(tol)).to_mesh()
     tm = trimesh.Trimesh(me.vert_properties[:, :3], me.tri_verts)
     tm.export(path)
     return tm
@@ -336,7 +343,7 @@ def check(base, cap):
         if m.is_empty():
             out.append(f'{nm} is empty')
             continue
-        n = len(m.decompose())
+        n = len([p for p in m.decompose() if p.volume() > .01])
         if n != 1:
             out.append(f'{nm} is {n} separate pieces (floating fragments)')
     # Travel: the cap must clear the base at nine positions over the full stroke.
