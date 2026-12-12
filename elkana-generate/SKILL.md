@@ -27,7 +27,7 @@ Reference paths are relative to this skill's folder.
 | `git` | Connect or change the destination repository for finished products | `reference/publishing.md` |
 | `regenerate` | Read the purpose and fit requirements from an STL or 3MF, then design a new product from scratch in live Layerling | `recipes/regenerate.md` |
 | `convert` | Turn a picture of a character into an outlined SVG with lines wide enough to print. No concept previews or CAD | `reference/convert.md` |
-| `clicker` | Create a themed mechanical clicker with a switch for each letter and the theme motif, up to three colors, directly in live Layerling | `recipes/clicker.md` |
+| `clicker` | Create one or a bulk set of cute 3D keychain clickers (sculpted base + moving cap on an MX-style switch), up to three of the user's colours, optimised for AMS, in one Layerling project with a plate per category | `recipes/clicker.md` |
 | `install` | Set up or repair everything on this computer, ask the printer questions, then guide the user | `reference/install.md` |
 | `structure` | Choose the one folder for all files (subfolders OpenSCAD, STL, Layerling, 3MF, Product) | `reference/structure.md` |
 | `filament` | Set or update the filaments the user has (the only colours the AI may use) | `reference/filament.md` |
@@ -62,7 +62,7 @@ print plates feed print checks, print STLs and slicer output. See `reference/lay
   materials, fit clearances, workspace folder and the paths of every tool. Show them with
   `<python> <tools>/elkana_config.py` and change them with `... elkana_config.py set key=value`.
 - `<python>` = `~/.elkana/venv/bin/python` (Windows `%USERPROFILE%\.elkana\venv\Scripts\python.exe`).
-- `<tools>` = `~/.elkana/tools` (`scad.py`, `check.py`, `render.py`, `slice.py`, `make_3mf.py`, `product.py`, `lyl.py`, `layerling_app.py`, `cad.py`, `outline.py`).
+- `<tools>` = `~/.elkana/tools` (`scad.py`, `check.py`, `render.py`, `slice.py`, `make_3mf.py`, `product.py`, `lyl.py`, `layerling_app.py`, `cad.py`, `outline.py`, `clicker_kit.py`, `clicker_layerling.py`, `clicker_slice.py`).
 - Designs: in the user's root folder (`structure`): `<root>/OpenSCAD`, `/STL` (+ preview.png), `/Layerling`,
   `/3MF` and `/Product`, one subfolder per design inside each. Get a design's exact paths with
   `<python> <tools>/elkana_config.py paths <name> --make`. Without a root folder, everything goes to

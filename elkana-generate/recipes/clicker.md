@@ -1,144 +1,177 @@
-# Personalized mechanical clicker
+# 3D keychain clickers
 
-Use this recipe for `$elkana-generate clicker [brief]`. For new clickers and clicker revisions, use the live Layerling editor.
-Start CAD directly. After the build, create the two realistic listing images required by `../reference/product.md`. Show the complete clicker and a second view of a key being pressed. Set `recipe` to `clicker` in product.json before packaging, including for revisions, so the ZIP stays local.
-Follow the shared mechanical checks, filament settings and print delivery workflow.
+Use this recipe for `clicker [brief]`. It makes one clicker, or a bulk collection of them. Each one is a
+cute, sculpted keychain charm that clicks with a real MX-style switch: a **fixed sculpted base** (the
+body, with the switch seat and keyring eyelet) and a **moving sculpted cap** (the head, lid or top) that
+presses onto the switch stem. Both parts print in one piece each with AMS colours. Nothing is glued.
 
-## Start with the person and theme
+The mechanics never change from one clicker to the next. Only the sculpt and the size change.
+`<tools>/clicker_kit.py` holds them and every design uses it. Never redraw the switch seat, cross socket,
+travel clearance or eyelet by hand.
 
-1. Ask “What exact name or nickname should appear on the clicker?” Preserve the spelling, case,
-   spaces, punctuation and accents. Check that the chosen font renders every character.
-2. Then ask “What theme would you like?” Accept any user-specified theme. For a broad theme such
-   as Pokémon, Naruto, NBA or One Piece, invite a favorite character, team, symbol or color.
-   Carry forward answers already supplied, including a preferred layout.
-3. Use the standard switch and keycap dimensions below. They are complete: never search for an
-   earlier clicker, sample file or reference mesh to copy. Ask for other hardware measurements only
-   when the user says they use a different switch or keycap.
+Start directly. No concept previews: once the brief is clear, build and show the result in Layerling.
+This recipe has no pricing or catalog step. Product photos and the ZIP are made as usual (see the end).
 
-## Switch socket: exact cut-out (tight fit)
+## 1. Brief
 
-Each key uses one MX-style mechanical switch (14 mm square plate cut-out, clip-in). Cut this socket
-into the body once per switch. Heights are measured up from the body's base (the print-bed face,
-Z = 0). Every opening is centred on the switch axis.
+Read `../reference/design-rules.md` and the user's filaments (`<python> <tools>/elkana_config.py filament`).
+Ask only what is missing, in one round with recommended defaults:
 
-| Zone | From Z | To Z | Opening (X × Y) | Corners | Purpose |
-|---|---|---|---|---|---|
-| Solid floor | 0 | 1.88 | none | | closed base under the switch |
-| Lower pocket | 1.88 | 7.80 | 15.61 × 15.56 mm | radius 1.9 mm | switch bottom housing and pins, room for the clips to spring out |
-| Chamfer | 7.80 | 8.28 | tapers 45° from 15.61 × 15.56 to 14.63 × 14.60 mm | radius 1.9 → 0 | guides the clips; prints without support |
-| Plate seat | 8.28 | 10.00 | **13.93 × 13.93 mm** | sharp | the tight fit: the switch top housing passes through and both clips snap under the 8.28 ledge |
-| Keycap recess | 10.00 | rim, 17.64 | **20.30 × 20.30 mm** | radius 1.3 mm | the pocket the keycap travels in |
+- **What**: one subject ("a frog"), or a bulk count and theme ("20 cute animals", "50 mixed: animals,
+  characters, everyday things"). For bulk, propose category names and design names in the build message.
+  Don't wait for approval.
+- **Size**: default 38–45 mm along the longest side, keyring eyelet included. 45 mm is the maximum.
+- **Material**: default PETG. Use only spools of that material from the user's filaments.
+- Hardware is the same for every clicker: one MX-style (Cherry-type) switch, plus a keyring (split ring
+  and chain). There is no separate keycap, because the sculpted cap is the keycap.
 
-- The plate seat is 1.72 mm thick. Keep 13.93 mm exactly: wider and the switch rattles, narrower
-  and it will not seat. Do not round or chamfer its edges.
-- The rim (body top around the letters) is 17.64 mm above the base, so the recess is 7.64 mm deep.
-  If decoration rises above the rim, carry the 20.30 mm opening straight up through it.
-- Build the cut-out in Layerling from these primitives (rounded boxes plus a 45° chamfered step) and
-  subtract one copy per switch. Keep the cutter off the print plates and out of the print STLs.
-- Letter pockets sit on a 22.05 mm pitch in a row, which leaves 1.75 mm of wall between neighbouring
-  recesses. Keep at least 1.6 mm of wall between recesses in curved, diagonal or staggered layouts.
-- The motif key uses the same lower pocket, chamfer and 13.93 mm plate seat. Only its upper recess
-  changes: it follows the motif's outline from Z = 10.00 to the rim, with at least 0.5 mm per side
-  around the motif cap. Keep artwork clear of every recess throughout travel and leave room for the
-  user's thumb.
+## 2. Design rules (from the clickers the user approved)
 
-## Standard letter keycap: exact dimensions
+**Look and creativity**
+- Cute and playful for kids, girls, boys and adults: chubby proportions, a big head on a small body, soft
+  rounded forms, simple happy faces (dot eyes, small smile, blush), bright clear colour blocks.
+- **Truly 3D**, sculpted in the round. Never a flat plaque with a picture on it, and never a plain box or
+  cylinder base unless the subject is that shape (toaster, camera, jar).
+- **The base is shaped like the subject**: a body, outfit, pot, cup or vehicle hull. The cap is the
+  natural moving part: a head, lid, hat, bun top or dome. Each design in a collection needs its own
+  silhouette, so don't just recolour one body.
+- Bulk mixes: animals, characters (original ones only, no copyrighted characters), food and everyday
+  things that can be made cute. No Christmas or other seasonal decor unless asked.
+- Name every design with a short, cute title ("Pleated Bao", "Reed Capybara").
 
-Every **letter** gets the same full keycap. Never cut the cap itself into the shape of the letter, and
-never add rims, ledges or extra layers to it. This standard covers letter keys only; the theme motif
-is free (see below). Heights here are measured on the cap standing as installed: H = 0 at the open
-skirt, H = 11.83 at the top face.
+**Colour and AMS (up to 3 colours, fewest filament changes)**
+- At most **3 colours per clicker**. In bulk, every clicker on one plate shares the **same 3-spool
+  palette**, so the AMS is loaded once per plate. Pick only from the user's filaments in the chosen
+  material, and use their real hex values.
+- Slot 1 (palette[0]) is the main body colour and carries most of the volume. Slots 2 and 3 are accents.
+- **Keep the base one colour where possible** and put the colour detail on the cap. Single orders print
+  by object, base first, so a one-colour base costs no filament changes.
+- **No raised side details.** Colour art must be flush, as an inlay or a shallow surface skin, never a
+  bump standing out from the side. Raised side features look wrong from the side, and each colour band
+  that climbs the height adds AMS changes on every layer.
+- **Keep every model fully 3D.** Never flatten a face or cut a flat plane into the cap so it can print
+  face-down: the user rejected that look. Caps stay rounded and print upright. Cut AMS changes only in
+  ways that don't change the look.
+- **Keep the face compact in height.** Eyes, mouth and blush sit close together on the curved front. Each
+  layer that holds a second colour costs changes, so a face 6 mm tall costs about half as much as one
+  12 mm tall.
+- Put accents of the same colour in the same height band, and reuse a colour that is already on that
+  layer (eyes and mouth share the line colour). Avoid scattered dots at many heights.
+- Merge tiny accents into a neighbouring colour when they don't add to the cuteness, for example a
+  lighter belly patch that nobody sees. Never cut a feature that makes the design cute just to save
+  changes.
+- The smallest colour feature is 1.0 mm wide (strokes) or 1.2 mm across (dots), so it holds on a 0.4 mm
+  nozzle.
+- Colour pieces must be welded into the part (the kit's `weld` does this): no loose fragments and no
+  pieces to glue on.
 
-- **Outline:** 18.13 × 18.13 mm square at the skirt, corner radius 2.65 mm. In the 20.30 mm recess
-  that leaves 1.08 mm per side.
-- **Sides:** a straight taper of 7.5° per side, from 18.13 mm at H = 0 to 15.21 mm at H = 11.10.
-- **Top:** flat, 13.67 × 13.67 mm, with the top edge rounded by a 0.75 mm fillet between H = 11.10
-  and H = 11.83. Total height 11.83 mm.
-- **Inside:** hollow and open at the skirt. Walls 1.2 mm, top 1.85 mm. The cavity is 15.72 × 15.72 mm
-  at the skirt (corner radius 1.5 mm) and tapers to 13.10 × 13.10 mm at the ceiling, H = 9.98
-  (corner radius 1.8 mm).
-- **Stem:** a round post 5.51 mm across, from the skirt plane (H = 0, flush) up to the ceiling. Its
-  top 1.75 mm flares out to 7.73 mm where it joins the ceiling.
-- **Stem socket (tight fit on the switch):** a plus-shaped hole through the stem's full length
-  (H = 0 to 9.98), **4.04 mm across each way, arms 1.19 mm wide**. Keep these exactly: this is
-  what grips the switch stem.
-- **Height on the switch:** the skirt and stem bottom sit 6.20 mm above the plate seat top, at
-  Z = 16.20 above the body's base. At rest the cap top is at Z = 28.03, 10.39 mm above the rim. Fully
-  pressed (4 mm travel) the skirt stays 2.2 mm above the recess floor.
-- **Legend:** inlay the letter flush into the top face, 0.8 mm deep, in a contrasting colour as a
-  touching volume in the same slicer object. Use a heavy sans, at most 11.3 mm tall and 11 mm wide,
-  in the glyph's own proportions (never stretched), centred, with strokes and gaps at least 0.8 mm.
-  Preserve the name's case. Accents stay on their letter's cap.
-- **Print orientation:** face down on the plate, stem pointing up, no supports, so the legend gets
-  the smooth plate finish.
+**Mechanics (fixed: from `clicker_kit.py`)**
 
-## Theme motif key
+| Feature | Value |
+|---|---|
+| Switch plate seat (clip opening) | 13.93 × 13.93 mm, sharp corners, z 8.28–10.00 |
+| Lower pocket (housing and pins) | 15.61 × 15.55 mm, r 1.9, z 1.88–7.80, 45° lead-in chamfer to 8.28 |
+| Keycap guide recess | 20.30 mm square, r 1.3, from z 10.00 |
+| Cap cross socket | plus shape 4.04 mm across, 1.19 mm arms, 7.30 mm deep, in a 5.51 mm stem post |
+| Cap skirt cavity | 15.72 mm square, r 1.5, tapering to 13.10 at 7.2 mm |
+| Cap rest height / travel | skirt 16.2 mm above the bed; 4.0 mm press stroke |
+| Running clearance | 0.78 mm around the cap's swept outline, cut through every fixed detail |
+| Keyring hole | 4.5 mm through a 5.6 mm tall eyelet on the base (wall ≥ 2 mm) |
 
-The motif key (a hat, a head, a logo) is a design element, not a letter: it does not follow the
-letter keycap standard. Shape it freely to read clearly as the motif: a full 3D sculpt, relief,
-texture or an inlaid flat cap are all fine. Keep only its function: the same 13.93 mm plate seat and the same stem socket (4.04 mm plus, 1.19 mm arms), a
-pocket that fits its outline with at least 0.5 mm per side all round from rest to full travel,
-and an orientation that prints cleanly (plate-only supports are fine under a 3D motif).
+The kit also closes the switch housing under decorative feet and adds a continuous liner wall around
+the guide (so the rim never breaks open). These values were measured from the user's reference clicker
+and printed in PETG across 90 designs. Change them only if the user supplies a different switch.
 
-## Compose the design
+## 3. Build (one script per design or collection)
 
-Use one independent switch and moving keycap for **each letter occurrence**, plus a separate
-switch and moving cap for the primary theme motif. Keep accents with their letter and spaces
-as layout gaps. For MJade with Luffy's hat, provide six switches: M, J, a, d, e and the hat.
-The motif key itself depresses. A decorative rope may visually link the composition but must clear
-every moving cap. Each letter sits as a flush inlaid legend on its own standard letter keycap.
+Paths come from `<python> <tools>/elkana_config.py paths <name> --make`: `<name>` is the clicker for a
+single design and the collection for bulk (e.g. `pocket_town`). Keep the build script and its working
+files in `<layerling_dir>/source/`: `<name>_build.py`, `parts/` and `data.json`.
 
-Use at most three distinct filament colors across the entire clicker, including the body,
-caps, inlaid legends, motif and details. Reuse colors and represent extra detail with
-relief or texture. Keep the same palette in the Layerling assembly, print settings and 3MF.
-Use the requested arrangement or pick a playful horizontal, curved, diagonal or compact
-layout that gives every key clearance. Carry forward earlier choices that still fit the brief.
+```python
+import sys; sys.path.insert(0, '<tools>')
+from clicker_kit import *          # helpers: ell rect poly line face eye smile dots heart scallop,
+                                   # ex loft orb cone vessel seed both radial hoop front_slab block
+                                   # box_body box_cap, union unite rot
+PAL = ['#579051', '#F8F4E9', '#242328']   # body, accent, line colour from the user's filaments
+records = []
 
-## AMS color and surface design
+k = Clicker('Lily Frog', category='Pond Pals', palette=PAL)
+k.base.append((0, vessel([(0, 11), (1.5, 13.4), (7, 14.3), (13, 14.1), (16, 13.4)])))   # round body
+k.base += [(0, both(lambda s: orb(s*8, -7, 2, 4.5, 4.1, 4.7)))]                         # feet
+k.cap.append((0, orb(0, 0, 7.4, 13, 11.8, 10)))                                         # round head
+k.cap.append((0, both(lambda s: orb(s*6, -2, 15, 3.4, 3.4, 3.4))))                     # eye bumps on top
+k.inlay(k.cap, 2, face(0, 9))                               # face skin on the curved front
+k.inlay(k.cap, 1, dots(5.5, 7.2, 1.3, 1.1))                 # blush, same height band as the face
+records.append(k.build('<stl_dir>', '<layerling_dir>/source/parts'))
+save_records(records, '<layerling_dir>/source/data.json')
+for r in records: print(r['title'], r['assembled_mm'], r['problems'], check_regions(r))
+```
 
-Keep each functional part a single print. For an AMS, deliver one sliced project with at most
-three filament assignments. Represent contrasting features such as a hatband or key legend as
-painted surfaces or touching material volumes in the same slicer object. Export one solid STL per
-physical part. Avoid loose cosmetic trim, glue, and separate color jobs. Verify object count,
-filament assignments and actual tool changes in the sliced project.
+- The base is modelled standing on the bed (z = 0, front facing -y, the switch centred on x = y = 0). The
+  cap is modelled in its own frame with its open skirt at z = 0. Parts are lists of `(slot, solid)`: a
+  later solid takes its own colour where it overlaps an earlier one.
+- `k.eyelet_side = -1` puts the keyring eyelet on the left when the right side is busy (a tail or arm).
+- `build()` welds the colours, cuts all the mechanics, checks the part and exports
+  `<stl_dir>/<slug>_base.stl` and `_cap.stl`, plus one STL per colour region for the AMS.
+- **Every design must come back with `problems == []` and `check_regions(r) == []`**: one piece per part,
+  the cap clears the base at nine points along the full 4 mm stroke, the seat is exactly 13.93 mm, the
+  size fits a keychain, and there are no detached colour pieces. Fix the sculpt and rebuild until clean.
+- Look at it: render `collection_photos(records, hero, feature)` (CAD views) and inspect them, front and
+  **side**. Fix side bumps, broken rims, floating bits and faces that read badly before going on.
 
-Give each letter keycap the clean touch surface of the standard: a flat top with a rounded edge
-and the flush legend. Model tactile relief into the base perimeter, such as
-shallow rounded ribs. Keep the socket, stem, moving and bottom mating surfaces clear. Check the
-texture and profiles at actual print resolution, plus each cap's clearance at full travel.
+## 4. Layerling project (one file, many plates)
 
-## Live preview and build
+Claim the design and get this chat's own editor as `../reference/layerling.md` describes. Then:
 
-Once the name and theme are known, bring the Layerling app forward and follow
-`../reference/layerling.md` for connecting, saving and exporting. Start directly in
-the live editor. Show the base, switch seats, letter keycaps and the motif key
-as they are built. Use one project and save its editable `.lyl` file.
+```
+<python> <tools>/clicker_layerling.py <layerling_dir>/source/data.json <layerling> --editor <n>
+```
 
-For revisions, reopen the same Layerling design and verify its project ID. If the clicker
-predates the Layerling workflow and has only an OpenSCAD source, use the existing
-source and meshes as dimensional references. Create its Layerling project once, under
-the original design name, preserve the original files and reuse that project thereafter.
-Keep the assembled view on a named reference plate and export only the print plates.
+This makes **one** `.lyl` with one print plate per category and one or more assembled reference plates
+(every clicker with its cap seated), and saves it. Each base and cap is one multicolour object, printed
+upright. Bulk collections use 3 to 5 designs per category plate (5 is the
+maximum, so split a bigger category). A single clicker gets one print plate plus the reference plate.
+The import resumes if it stops. To revise designs, delete their old objects, rebuild them, and run
+again with `--only <slug> ...`. Capture each plate (`capture_image`) and show the user.
 
-## Build and verify
+## 5. Print files (AMS, PETG, Bambu)
 
-- Check that the number of seats and separately movable caps matches the letters plus the motif. Keep the seat, pocket
-  depth, clip ledges and cap clearance editable in the Layerling design. Provide a
-  continuous rim where the switch clips engage and clearance below for the housing and unbent pins.
-- Check the path for inserting the switch, engaging both clips, seating the keycap on its stem and
-  removing it for service. Check each key pressed alone with adjacent caps at rest, and adjacent keys pressed together. Reserve space for the cap skirt and thumb from rest to full depression.
-  Keep letters, decoration, walls and support material clear of that swept space. Check that pulling
-  the cap will not release the switch carrier. Prefer a one-piece printed body and dry assembly.
-- Check every cap against its pocket at rest and at full travel: letter keycaps about 1.05 mm per
-  side, the motif key at least 0.5 mm, lowest edges at least 0.5 mm above the recess floor when
-  fully pressed, and no contact with neighbouring caps or the rim. Check each letter keycap against
-  the standard's measurements, that its legend is flush and unstretched, and that it lies face
-  down on the print plate.
-- Check the smallest strokes, counters and motif connections at the configured nozzle width in the
-  sliced preview. Inspect the final STL seat and surrounding features against the socket table above (or the user's alternate hardware dimensions).
-  For an untested interface, include a small seat coupon cut from the final geometry in the same
-  material and print orientation. Ask the user to check clip retention, cap travel and return.
-- Deliver the editable CAD, print-oriented STL for each printed part, configured 3MF and normal
-  product package using `product.py <name> --photos <hero> <feature>`. Use the Layerling assembly as a geometry reference. List the switch and keycap quantities and installation steps.
-  Keep hardware reference bodies out of print plates and exports. Report which fits were checked
-  digitally and which still need the physical switch and cap.
+```
+<python> <tools>/clicker_slice.py <layerling_dir>/source/data.json <threemf_dir> plates
+<python> <tools>/clicker_slice.py <layerling_dir>/source/data.json <threemf_dir> orders
+```
+
+- `plates`: `<Category>_PETG.3mf`, a whole category plate for batch printing (0.16 mm, 3 walls, 15 %
+  gyroid, prime tower, flush into infill, tree supports from the plate only, textured PEI).
+- `orders`: `Single orders/<Category>/<Title>.3mf`, **one keychain per print**, the way the user sells
+  them. Base and cap sit on one plate and print **by object, base first, then the cap**. The tool slices
+  four variants (baseline 0.16 mm, 12 % infill, 0.18 mm, 0.20 mm). It keeps the lightest one only if that
+  one adds no AMS changes and no time, and its outer walls and top surfaces still match the baseline
+  (≥ 98.5 % within 0.68 mm). It writes grams, AMS changes and minutes to
+  `Single order comparison.csv`.
+- Read the CSV. If a design needs many AMS changes (roughly over 60 per order), simplify its colour
+  layout using section 2 (one-colour base, compact face, accents in one height band, no raised side bits).
+  Keep the cap fully 3D and keep the look, rebuild and
+  re-slice. Report the before and after.
+
+## 6. Deliver
+
+- Report per design: size, palette (spool names), checks passed, grams, AMS changes and print minutes
+  for a single order. Give the paths to the `.lyl`, the STL folder and the 3MF folder.
+- Installation, in one line per clicker: press the switch into the seat until both clips snap, thread
+  the keyring through the eyelet, push the cap straight down onto the stem.
+- Ask the user to print one clicker first to check the switch clip, the cap press fit and the return.
+  For a switch other than the reference one, include a seat coupon cut from the final base.
+- Product package: follow `../reference/product.md` with `recipe: "clicker"` in product.json, so the ZIP
+  stays local and is never published. For bulk, one product covers the collection: the hero photo shows
+  the whole set, and the feature photo shows one cap being pressed. Make the two realistic photos from the
+  finished geometry, using the `collection_photos` CAD views as the reference.
+- Don't price anything and don't make a catalog unless the user asks.
+
+## Revisions
+
+Revise in place: change the design's entry in the build script, rebuild only that design, and re-import
+it with `clicker_layerling.py ... --only <slug>` (delete its old objects first). Re-slice with `--only`.
+Keep the title, slug, category and palette unless asked. To recolour, change the palette in the script
+and rebuild, then re-import and re-slice. Back up the `.lyl` and 3MF folder before a bulk change.
