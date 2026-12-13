@@ -97,6 +97,10 @@ def scallop(n, r, d):
 
 
 # ---------------------------------------------------------------- 3D helpers (Manifold)
+def slab_z(z0, z1):
+    return M.cube([400, 400, z1 - z0]).translate([-200, -200, z0])
+
+
 def ex(s, z, h):
     return s.extrude(h).translate([0, 0, z])
 
@@ -294,7 +298,12 @@ class Clicker:
         housing = rect(0, 0, RECESS, RECESS, 1.3)
         rim = (outline + housing).hull().offset(1.68, circular_segments=40)
         liner = loft(rim, [(5.1, .67), (9.4, .82), (12.18, 1), (16.8, 1), (17.35, .988)]) + ex(housing.offset(1.36), 7.3, 5.1)
-        rebuilt = [(b[0][0], liner)]
+        # The liner takes the colour of the body around the top edge, so it never shows as a stray ring.
+        edge = liner ^ slab_z(13.5, 17.4)
+        touch = {}
+        for col, mesh in b[1:]:
+            touch[col] = touch.get(col, 0) + (mesh ^ edge).volume()
+        rebuilt = [(max(touch, key=touch.get) if touch and max(touch.values()) > 0 else b[0][0], liner)]
         for col, mesh in b:
             if id(mesh) in self._art:
                 slot, art, view = self._art[id(mesh)]
@@ -309,9 +318,9 @@ class Clicker:
             # On the back (+y) or front (-y) edge, at x = eyelet_x, just past the outline there.
             sy = 1 if s == 'back' else -1
             rx = self.eyelet_x
-            plan = union([m for _, m in b]).project().to_polygons()
-            near = [sy * p[1] for loop in plan for p in loop if abs(p[0] - rx) < 3.0]
-            hy = sy * (max(near) + 2.5)
+            strip = union([m for _, m in b]).project() ^ C.square([6.0, 400.0], True).translate([rx, 0])
+            y0, y1 = strip.bounds()[1], strip.bounds()[3]   # outline extent near x = eyelet_x
+            hy = sy * ((y1 if sy > 0 else -y0) + 2.5)
             eye_shape = ell(rx, hy, d, a) + C.batch_hull([ell(rx, hy - sy * 5.5, 4, 3.4), ell(rx, hy, 4, 3.4)])
         else:
             xs = [m.bounding_box()[3] if s > 0 else -m.bounding_box()[0] for _, m in b]
@@ -377,6 +386,10 @@ def check(base, cap):
         if v > .05:
             out.append(f'cap collides with base at {t:.1f} mm of travel ({v:.2f} mm3)')
             break
+    # The cap needs a closed roof over the switch cavity (which reaches z 7.2): at least 1.2 mm.
+    roof = ex(rect(0, 0, 13.1, 13.1, 1.5), 7.25, 1.2)
+    if (cap ^ roof).volume() < .97 * roof.volume():
+        out.append('cap roof over the switch is thinner than 1.2 mm (make the cap at least 9.5 mm tall)')
     # The seat must still be the exact clip opening.
     sl = base.slice((SEAT_Z0 + SEAT_Z1) / 2)
     holes = [p for p in sl.to_polygons() if np.ptp(np.array(p)[:, 0]) < 14.5 and np.ptp(np.array(p)[:, 1]) < 14.5]

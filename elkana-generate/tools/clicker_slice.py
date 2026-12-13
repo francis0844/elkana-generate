@@ -37,6 +37,12 @@ PLATE = dict(curr_bed_type='Textured PEI Plate', wall_loops='3', sparse_infill_d
              top_shell_layers='5', bottom_shell_layers='5', brim_type='no_brim', enable_support='1', support_type='tree(auto)',
              support_on_build_plate_only='1', support_threshold_angle='27', support_top_z_distance='0.24',
              flush_into_infill='1', seam_position='back', enable_prime_tower='1', wall_generator='arachne')
+# Shared plates print every layer of all five clickers together, so nearly every layer needs colour changes:
+# a 0.20 mm standard-speed profile with 10 % infill, 4 shells and an 0.8 flush cuts a plate's grams by about
+# a quarter and its time by about 30 % against the 0.16 mm high-quality profile, with the same look.
+PLATE_PROCESS = ('0.20mm', 'Standard')
+PLATE_ECO = dict(layer_height='0.2', sparse_infill_density='10%', top_shell_layers='4', bottom_shell_layers='4',
+                 flush_multiplier='0.8')
 VARIANTS = {
     'baseline': {},
     'fine': dict(sparse_infill_density='12%'),
@@ -119,10 +125,11 @@ class Slicer:
         self.fil = self.p.pick('filament', f'Generic {material}', self.machine, prefer=('0.4 nozzle',))
         self.material = material
 
-    def run(self, work, source, target, palette, overrides):
+    def run(self, work, source, target, palette, overrides, process=None):
         work.mkdir(parents=True, exist_ok=True)
+        proc = self.p.pick('process', process[0], self.machine, prefer=(process[1],)) if process else self.process
         (work / 'machine.json').write_text(json.dumps(self.p.flatten('machine', self.machine)))
-        (work / 'process.json').write_text(json.dumps(self.p.flatten('process', self.process, {**PLATE, **overrides})))
+        (work / 'process.json').write_text(json.dumps(self.p.flatten('process', proc, {**PLATE, **overrides})))
         fl = []
         for k, h in enumerate(palette, 1):
             (work / f'f{k}.json').write_text(json.dumps(self.p.flatten('filament', self.fil, dict(default_filament_colour=h, filament_colour=h))))
@@ -143,7 +150,7 @@ def stats(path):
     body = g[start:] if start >= 0 else g
     changes = len(re.findall(rb'^T(\d)\s*$', body, re.M))
     w = re.search(rb'^; total filament weight \[g\]\s*:\s*([\d., ]+)', g, re.M)
-    grams = sum(map(float, w[1].split(b','))) if w else float(info.find("metadata[@key='weight']").get('value'))
+    grams = sum(float(x) for x in w[1].split(b',') if x.strip()) if w else float(info.find("metadata[@key='weight']").get('value'))
     seconds = int(info.find("metadata[@key='prediction']").get('value'))
     names = {o.get('identify_id'): o.get('name') for o in info.findall('object')}
     order = [names.get(k.decode()) for k, _ in itertools.groupby(re.findall(rb'^; start printing object, unique label id: (\d+)', g, re.M))]
@@ -208,7 +215,11 @@ def plates(records, out, s, only):
         work.mkdir(parents=True, exist_ok=True)
         write_source(items, work / 'source.3mf', cat, palette)
         target = out / f"{cat.replace(' ', '_')}_{s.material}.3mf"
-        s.run(work, work / 'source.3mf', target, palette, {})
+        try:
+            s.run(work, work / 'source.3mf', target, palette, PLATE_ECO, process=PLATE_PROCESS)
+        except RuntimeError:   # Bambu sometimes calls a 0.20 mm plate unprintable (Pet Corner); 0.18 mm slices
+            s.run(work, work / 'source.3mf', target, palette, dict(PLATE_ECO, layer_height='0.18'), process=PLATE_PROCESS)
+            print(f'{cat}: 0.20 mm was refused by the slicer, using 0.18 mm', flush=True)
         st = stats(target)
         print(f"{cat}: {st['grams']} g, {st['seconds'] // 60} min, {st['changes']} changes -> {target.name}", flush=True)
 

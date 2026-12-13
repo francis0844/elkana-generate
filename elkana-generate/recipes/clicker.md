@@ -65,10 +65,18 @@ these types in every collection (no type more than about a third of it):
 
 **Shape limits for free-form clickers (from the kit)**
 - The cap needs at least about 11.3 mm radius at its skirt (z 0) and 21.8 mm width wherever it covers the
-  kit's internal cone (z 0–7.5); thinner caps show the cone. Keep the cap's ceiling at z ≥ 8.2.
-- The base always gets a liner collar to z 17.35 around the cap. A cap that is wide low down (below about
-  cap z 5.4 for a 17.4 mm base) makes that collar grow, so widen the cap only above that height, with a
-  narrower neck below (the nigiri's white rice neck under the fish).
+  kit's internal cone (z 0–7.5); thinner caps show the cone.
+- **Make every cap at least 9.5 mm tall and solid over the middle.** The switch cavity reaches cap z 7.2,
+  so a flat button, a ring of swirls (tori) or a bundle of sticks leaves it open and cuts away any top
+  art. Fill the centre (a core orb, a taller neck block). `check()` reports a roof under 1.2 mm.
+- The base always gets a liner collar to z 17.35 around the cap, about 2.5 mm wider than the cap's
+  outline below cap z 5.4. Make the base body at the top at least that wide (cap radius + 2.5, with
+  72 segments) so the collar hides inside it. It takes the colour of the body around the top edge.
+  A cap that is wide low down makes the collar grow, so widen the cap only above cap z 5.4, with a
+  narrower neck below (the nigiri's white rice neck under the fish, the mushroom's stem).
+- The base must also cover the hidden 20.7 mm switch housing from z 0 to 13: round bottoms need a radius
+  of at least 14 mm at z 0 and 15 mm from z 1. Narrow tapered cups, eggs and spheres show a square plinth.
+- Low front-press bodies (about 11–13 mm) are fine: the collar rises around the button like a bezel.
 - Anything below a wide cap overhang needs at least 4 mm of gap for the press travel.
 - Longest side 30–45 mm including the eyelet. Move the eyelet to the back or front
   (`k.eyelet_side = 'back'` / `'front'`, `k.eyelet_x`) when the sides are busy. It takes the colour of
