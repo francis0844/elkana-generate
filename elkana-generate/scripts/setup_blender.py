@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Set up Blender for elkana-generate: clickers are sculpted in Blender (tools/blender_clicker.py).
+"""Set up Blender for elkana-generate: clickers are sculpted in Blender (tools/blender_clicker.py) and the
+free-form parts of Layerling designs are shaped there (tools/blender_model.py).
 
 Called by the installers after the tools are copied, on macOS, Windows and Linux (standard library only):
 
@@ -143,7 +144,13 @@ bc.setup("Install Test", ["#579051", "#F8F4E9", "#242328"])
 bc.blob("body", "base", 0, [(0, 0, 8, 15, 14, 9)])
 bc.blob("head", "cap", 0, [(0, 0, 21.5, 13, 12, 7.5)])
 m = bc.export(%r)
-print("RESULT>>" + json.dumps([[p["name"], p["problems"]] for p in m["parts"]] + m.get("problems", [])) + "<<RESULT")
+out = [[p["name"], p["problems"]] for p in m["parts"]] + m.get("problems", [])
+import os, blender_model as bm
+bm.setup("Install Test Model", ["#F8F4E9"])
+bm.lathe("cup", 0, bm.fillet([(0, 0), (30, 0), (34, 60), (31, 60), (28, 3), (0, 3)], [0, 2, 1, 1, 0, 0]))
+m = bm.export(os.path.join(%r, "model"))
+out += [[p["name"], p["problems"]] for p in m["parts"]] + m.get("problems", [])
+print("RESULT>>" + json.dumps(out) + "<<RESULT")
 '''
 
 
@@ -167,7 +174,7 @@ def main():
     # 1. Blender and uv
     exe, ver = find_blender(home, args.blender or paths.get("blender"))
     if not exe:
-        miss("Blender 4.2 or newer (sculpts the clickers): install it from https://www.blender.org/download/ "
+        miss("Blender 4.2 or newer (sculpts clickers and the shaped parts of Layerling designs): install it from https://www.blender.org/download/ "
              "(macOS: brew install --cask blender; Windows: winget install BlenderFoundation.Blender; "
              "Linux: the tarball into ~/Applications, or snap install blender --classic), then run the install again")
     elif ver[:2] < MIN_VERSION:
@@ -218,11 +225,11 @@ def main():
     if (tools / "blender_clicker.py").is_file():
         with tempfile.TemporaryDirectory() as tmp:
             try:
-                res = run_blender(exe, SMOKE_CODE % (str(tools), tmp), factory=True)
+                res = run_blender(exe, SMOKE_CODE % (str(tools), tmp, tmp), factory=True)
                 bad = [r for r in res if isinstance(r, str) or r[1]]
-                (miss if bad else ok)("clicker sculpt test in Blender" + (f": {bad}" if bad else ""))
+                (miss if bad else ok)("Blender test (a clicker sculpt and a turned model part)" + (f": {bad}" if bad else ""))
             except (RuntimeError, OSError, subprocess.SubprocessError) as e:
-                miss(f"clicker sculpt test in Blender failed: {e}")
+                miss(f"Blender test failed: {e}")
     else:
         warn(f"{tools / 'blender_clicker.py'} not found: copy the tools first")
 

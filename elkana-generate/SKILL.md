@@ -1,6 +1,6 @@
 ---
 name: elkana-generate
-description: Design printable models in live Layerling or OpenSCAD and deliver checked STLs, a configured 3MF and a product ZIP with images and listing details. Use regenerate for an original Layerling design inspired by an STL or 3MF, update for an existing design, clicker for themed mechanical switch clickers, and convert for printable SVG outlines from pictures. Use layerling update to check and install local application updates, and git to connect a product repository. Modeling chats use dedicated editors and package two realistic listing photographs. Other commands select or install tools, organize the workspace, record filament or show help.
+description: Design printable models in live Layerling (with Blender shaping the free-form parts) or OpenSCAD and deliver checked STLs, a configured 3MF and a product ZIP with images and listing details. Use regenerate for an original Layerling design inspired by an STL or 3MF, update for an existing design, clicker for themed mechanical switch clickers, and convert for printable SVG outlines from pictures. Use layerling update to check and install local application updates, and git to connect a product repository. Modeling chats use dedicated editors and package two realistic listing photographs. Other commands select or install tools, organize the workspace, record filament or show help.
 argument-hint: "[install | layerling update | git | structure | filament | help | update | regenerate | convert | clicker | layerling | openscad] [design name, picture or path] [request]"
 ---
 
@@ -33,7 +33,7 @@ Reference paths are relative to this skill's folder.
 | `filament` | Set or update the filaments the user has (the only colours the AI may use) | `reference/filament.md` |
 | `update` | Update an existing design in place, including from another chat | `reference/generate.md`, section 6 |
 | `help` | Show the full user guide | `reference/help.md` (present it to the user, formatted; don't run anything) |
-| `layerling` | New model, built in Layerling (don't ask which tool) | `reference/generate.md`, then `reference/layerling.md` |
+| `layerling` | New model of any kind, built in Layerling with Blender shaping its free-form parts (don't ask which tool) | `reference/generate.md`, then `reference/layerling.md` and `reference/blender.md` |
 | `openscad` | New model, built in OpenSCAD (don't ask which tool) | `reference/generate.md`, then `reference/openscad.md` |
 | a new-model request, or no request and no active design | New model; ask which tool as part of the questions | `reference/generate.md` |
 | a recipe name (see `recipes/`) | A specialised generator, e.g. a future `keychain` | `recipes/<name>.md`, which builds on `reference/generate.md` |
@@ -55,6 +55,14 @@ Every clicker design, one or a batch of 50, is sculpted in Blender while the use
 Don't judge from the chat's tool list whether Blender is connected, and don't reuse earlier kit-only designs
 to save time. Details and the only exceptions are in `recipes/clicker.md`, section 3.
 
+## Layerling designs use Blender too
+
+Every Layerling design (`layerling`, `regenerate`, Layerling updates, plain requests built in Layerling),
+whatever the object, is made with Blender and Layerling together: Blender shapes the free-form parts
+(curves, turned and lofted bodies, grips, organic and sculpted forms) live in the user's open Blender,
+Layerling adds every exact feature (holes, threads, fits, hinges, text), the plates and the checks.
+Follow `reference/blender.md`; skip Blender only for an all-crisp design, said in the plan.
+
 ## Layerling projects
 
 Each chat owns one dedicated editor on the shared local server. Claim the design and bind its project ID and editor number as described in `reference/layerling.md`.
@@ -69,9 +77,9 @@ print plates feed print checks, print STLs and slicer output. See `reference/lay
   materials, fit clearances, workspace folder and the paths of every tool. Show them with
   `<python> <tools>/elkana_config.py` and change them with `... elkana_config.py set key=value`.
 - `<python>` = `~/.elkana/venv/bin/python` (Windows `%USERPROFILE%\.elkana\venv\Scripts\python.exe`).
-- `<tools>` = `~/.elkana/tools` (`scad.py`, `check.py`, `render.py`, `slice.py`, `make_3mf.py`, `product.py`, `lyl.py`, `layerling_app.py`, `cad.py`, `outline.py`, `clicker_kit.py`, `clicker_layerling.py`, `clicker_slice.py`, `blender_clicker.py`, `blender_live.py`, `clicker_photo.py`).
-- `<blender>` = `paths.blender` in the settings: Blender, which sculpts clickers (live through the Blender MCP
-  when it is connected, headless otherwise).
+- `<tools>` = `~/.elkana/tools` (`scad.py`, `check.py`, `render.py`, `slice.py`, `make_3mf.py`, `product.py`, `lyl.py`, `layerling_app.py`, `cad.py`, `outline.py`, `clicker_kit.py`, `clicker_layerling.py`, `clicker_slice.py`, `blender_clicker.py`, `blender_live.py`, `clicker_photo.py`, `blender_model.py`, `blender_layerling.py`).
+- `<blender>` = `paths.blender` in the settings: Blender, which sculpts clickers and shapes the free-form parts
+  of Layerling designs (live in the user's open Blender through `blender_live.py`, headless only as a fallback).
 - Designs: in the user's root folder (`structure`): `<root>/OpenSCAD`, `/STL` (+ preview.png), `/Layerling`,
   `/3MF` and `/Product`, one subfolder per design inside each. Get a design's exact paths with
   `<python> <tools>/elkana_config.py paths <name> --make`. Without a root folder, everything goes to

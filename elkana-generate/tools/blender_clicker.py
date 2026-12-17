@@ -346,13 +346,15 @@ def _apply(obj):
         obj.data.materials.append(_material(int(obj['clicker_slot'])))
 
 
-def brush(obj, center, radius, strength, mode='inflate', direction=None):
+def brush(obj, center, radius, strength, mode='inflate', direction=None, facing=None):
     """A sculpt brush stroke as code, on a dense mesh (blob or remesh first).
     mode 'inflate': push along the normals (strength > 0 swells, < 0 dents);
          'grab':    move along `direction` (x, y, z), e.g. pull a snout forward;
          'flatten': pull towards the plane through `center` with normal `direction`;
          'smooth':  relax the surface inside the radius.
-    Smooth falloff: full strength at the centre, nothing at `radius` (mm)."""
+    Smooth falloff: full strength at the centre, nothing at `radius` (mm).
+    facing (x, y, z): move only the surface turned that way (e.g. (0, 0, 1) presses a top without
+    pushing the underside up off the bed when the part is thinner than the radius)."""
     c = Vector(center)
     me = obj.data
     inv = obj.matrix_world.inverted()
@@ -362,12 +364,13 @@ def brush(obj, center, radius, strength, mode='inflate', direction=None):
     bm.verts.ensure_lookup_table()
     bm.normal_update()
     d = Vector(direction).normalized() if direction else None
+    fc = Vector(facing).normalized() if facing else None
     rounds = max(1, int(abs(strength))) if mode == 'smooth' else 1
     for _ in range(rounds):
         moves = []
         for v in bm.verts:
             dist = (v.co - cl).length
-            if dist >= radius:
+            if dist >= radius or (fc is not None and v.normal.dot(fc) < .2):
                 continue
             t = dist / radius
             w = (1 - t * t) ** 2
@@ -503,11 +506,11 @@ def export(out_dir, blend=None):
 _VIEWS = {'front': (0, -1, 0), 'side': (1, 0, 0), 'back': (0, 1, 0), 'top': (0, 0, 1), 'iso': (.62, -.78, .55)}
 
 
-def snapshot(path, view='front', size=900, guides=False):
+def snapshot(path, view='front', size=900, guides=False, objs=None):
     """Orthographic flat-colour render of the tagged parts, assembled. Works headless and through MCP:
     look at it (front and side) before exporting."""
     sc = bpy.context.scene
-    ps = parts()
+    ps = parts() if objs is None else list(objs)
     if not ps:
         raise ValueError('no parts tagged yet')
     pts = [o.matrix_world @ Vector(c) for o in ps for c in o.bound_box]
@@ -523,10 +526,10 @@ def snapshot(path, view='front', size=900, guides=False):
     cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
     hidden = []
     for o in sc.objects:
-        if o.get('clicker_guide') and not guides and not o.hide_render:
+        if (o.get('clicker_guide') or o.get('model_guide')) and not guides and not o.hide_render:
             o.hide_render = True
             hidden.append(o)
-        elif o.get('clicker_guide') and guides:
+        elif (o.get('clicker_guide') or o.get('model_guide')) and guides:
             o.hide_render = False
     keep = dict(engine=sc.render.engine, camera=sc.camera, x=sc.render.resolution_x, y=sc.render.resolution_y,
                 pct=sc.render.resolution_percentage, path=sc.render.filepath, film=sc.render.film_transparent)
@@ -550,6 +553,6 @@ def snapshot(path, view='front', size=900, guides=False):
         bpy.data.cameras.remove(cam_data)
         if guides:
             for o in sc.objects:
-                if o.get('clicker_guide'):
+                if o.get('clicker_guide') or o.get('model_guide'):
                     o.hide_render = True
     return str(path)

@@ -15,6 +15,7 @@ Read `design-rules.md` first. For a revision or the `update` command, start at s
    - OpenSCAD: `paths.openscad` exists.
    - Layerling: `paths.layerling_url` answers (curl / Invoke-WebRequest). The Layerling app starts the server
      itself. Claim the design and allocate this conversation's dedicated editor as described in `layerling.md` for both new models and revisions.
+     Blender (used with Layerling, `blender.md`): `paths.blender` exists.
    If the user picked a tool that isn't installed, say so and offer `install` or the other tool.
 
 ## 1. Ask first (rule 1)
@@ -34,9 +35,10 @@ Typical questions:
   - *OpenSCAD* (recommend for mechanical parts: fits, moving parts, threads, exact dimensions, things they'll
     resize later): fully parametric, every size is a slider, the AI checks fits automatically. Cheaper in AI
     usage (one script instead of many tool calls).
-  - *Layerling* (recommend for shape-based designs they want to edit by hand afterwards, like in Tinkercad):
-    built shape by shape in the Layerling editor; they can watch, then push, drag and round edges themselves.
-    Costs more AI usage (each shape is a separate step).
+  - *Layerling + Blender* (recommend for shape-based designs, anything with curved, flowing, organic or
+    sculpted forms, and designs they want to edit by hand afterwards, like in Tinkercad): Blender shapes the
+    free-form parts and Layerling adds the exact features, shape by shape in the Layerling editor; they watch
+    both, then push, drag and round edges themselves. Costs more AI usage (each shape is a separate step).
 
 If the description is already complete, still confirm the important assumptions (size, material, colours,
 tool) in one short round. Then wait for the answers. When they arrive, continue to the preview step.
@@ -59,7 +61,8 @@ On approval, resume with the approved brief and the same two files. For a revisi
 step 3, using its existing paths.
 
 Describe the parts and how they fit together, each part's print orientation, where supports are needed and
-why, the joint or mechanism, and the filament-saving idea. Name the design (`snake_case_name`) and get its folders:
+why, the joint or mechanism, and the filament-saving idea. For Layerling, also say per part what Blender
+shapes and what Layerling adds (`blender.md`). Name the design (`snake_case_name`) and get its folders:
 `<python> <tools>/elkana_config.py paths <name> --make` → `scad`, `stl_dir`, `preview`, `layerling`,
 `threemf_dir`, `print_settings`, `threemf_enabled`, `product_dir`, `product_json`, `product_zip`.
 Use exactly these paths for every file. If the source path already belongs to a design, resolve
@@ -71,7 +74,7 @@ description, category, other materials, care); mention the title and category in
 ## 3. Build where the user can watch
 
 - OpenSCAD → follow `openscad.md`.
-- Layerling → follow `layerling.md`.
+- Layerling → follow `layerling.md`, with the free-form parts shaped in Blender first (`blender.md`).
 
 Build in visible steps: main body first, then cuts/holes, then details and edge rounding, saving as you go.
 
@@ -103,7 +106,9 @@ approved, explain the change and get approval before proceeding with that change
    - print settings: each one with its short reason (they're already in the 3MF)
    - product: title, category, size, print time, grams, pictures, other materials needed (one line)
    - anything uncertain (clearances not yet tested, a snap fit to try first)
-   - how to change it: which slider/parameter (OpenSCAD) or which object (Layerling)
+   - which parts Blender shaped (live or headless) and which features Layerling added
+   - how to change it: which slider/parameter (OpenSCAD), which object (Layerling) or the Blender model
+     script (`<layerling_dir>/source/blender/<name>_model.py`) for a shaped part
 
 ## 6. Update an existing design
 
@@ -126,7 +131,8 @@ including plain requests like "make the lid 3 mm taller." From a new chat, use
 3. **Edit the existing source in the original tool.** Read the current source first and preserve hand edits
    outside the requested change. In OpenSCAD, edit the same `.scad` file and retain its Customizer
    parameters. In Layerling, open the matching entry from Designs, verify its project ID and edit the
-   existing objects and plates. Section “Connecting” in `layerling.md` covers a closed editor. Save back
+   existing objects and plates. Change a Blender-shaped part in its model script and swap it in
+   (`blender.md`, "Revisions"). Section “Connecting” in `layerling.md` covers a closed editor. Save back
    to the verified original `.lyl` path. An in-place update keeps one design name and one source file.
    Use scratch space for any temporary validation.
 4. **Rebuild affected outputs at their original paths.** Apply the checks for the changes and refresh the

@@ -23,7 +23,7 @@ In **Claude Code** type them as shown. In **Codex** write `$elkana-generate` ins
 | `/elkana-generate install` | First-time setup or repair/update: installs OpenSCAD, the BOSL2 library, Layerling (with an app that starts it), a Python toolchain for checks and previews, connects Layerling to your AI (MCP), asks about your printer, then tells you what's left to do. Safe to run again any time. |
 | `/elkana-generate <what you want>` | Design something new. The AI asks its questions, including whether to build it in OpenSCAD or Layerling, with a recommendation. |
 | `/elkana-generate openscad <what you want>` | Same, built in OpenSCAD (no tool question). |
-| `/elkana-generate layerling <what you want>` | Same, built in Layerling (no tool question). |
+| `/elkana-generate layerling <what you want>` | Same, built in Layerling (no tool question), for any kind of object. Blender opens too and shapes the curved, organic or sculpted parts while you watch; Layerling adds the exact holes, fits and text and makes the print plates. |
 | `/elkana-generate layerling update` | Check for a Layerling application update, install it locally and verify the running version. |
 | `/elkana-generate git [repository]` | Connect an accessible repository for 3MFs and product ZIPs. Clickers stay local. |
 | `/elkana-generate update <design name or source path> <changes>` | Revise that design in place, including from a new conversation. |
@@ -48,11 +48,11 @@ Examples:
 
 ## OpenSCAD or Layerling?
 
-| | **OpenSCAD** | **Layerling** |
+| | **OpenSCAD** | **Layerling + Blender** |
 |---|---|---|
-| Best for | mechanical parts: exact sizes, fits, hinges, threads, drawers, things you'll resize | shape-based designs you want to tweak by hand afterwards |
-| You see | the code and the live 3D preview update as the AI saves | every shape appear in the editor, one by one |
-| Changing it later | drag the Customizer sliders, or ask the AI | push, drag, round edges yourself, or ask the AI |
+| Best for | mechanical parts: exact sizes, fits, hinges, threads, drawers, things you'll resize | shape-based designs, curved, organic or sculpted forms, and designs you want to tweak by hand afterwards |
+| You see | the code and the live 3D preview update as the AI saves | Blender shaping the free-form parts, then every shape appear in the Layerling editor |
+| Changing it later | drag the Customizer sliders, or ask the AI | push, drag, round edges yourself, or ask the AI (shaped parts are changed in their Blender script and swapped in, keeping their holes) |
 | Fit checking | automatic, in every position | the AI exports and checks the parts |
 | Where it opens | the OpenSCAD app | the Layerling app, one dedicated editor per chat on the shared local server |
 | AI usage | lower (one script) | higher (every shape is a step), about 1.5–3× |

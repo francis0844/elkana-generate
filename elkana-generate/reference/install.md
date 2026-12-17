@@ -9,9 +9,9 @@ Cursor, Gemini CLI, Windsurf, VS Code Copilot, OpenCode):
 | OpenSCAD (development snapshot) + preferences | parametric models, live preview (automatic reload, Customizer on) |
 | BOSL2 library | rounding, threads, hinges, joiners in OpenSCAD |
 | Python environment `~/.elkana/venv` | export checks, fit checks, preview renders, slicing estimates |
-| Tools `~/.elkana/tools` | scad.py, check.py, render.py, slice.py, make_3mf.py, product.py, lyl.py, layerling_app.py, cad.py, elkana_config.py, clicker_kit.py, blender_clicker.py |
-| Blender ≥ 4.2 + uv | sculpts the clickers (`recipes/clicker.md` section 3). macOS: Homebrew (`blender` cask, `uv`); Windows: winget; Linux: printed for the user |
-| MCP for Blender add-on | `scripts/setup_blender.py` installs the add-on that ships with the pinned connector package (`mcp-for-blender@2.6.6`) into the folder Blender reports, enables it and saves Blender's preferences. It listens on localhost only, telemetry stays off, its server starts when Blender opens. Then a headless test clicker sculpt |
+| Tools `~/.elkana/tools` | scad.py, check.py, render.py, slice.py, make_3mf.py, product.py, lyl.py, layerling_app.py, cad.py, elkana_config.py, clicker_kit.py, blender_clicker.py, blender_live.py, blender_model.py, blender_layerling.py |
+| Blender ≥ 4.2 + uv | sculpts the clickers (`recipes/clicker.md` section 3) and shapes the free-form parts of every Layerling design (`blender.md`). macOS: Homebrew (`blender` cask, `uv`); Windows: winget; Linux: printed for the user |
+| MCP for Blender add-on | `scripts/setup_blender.py` installs the add-on that ships with the pinned connector package (`mcp-for-blender@2.6.6`) into the folder Blender reports, enables it and saves Blender's preferences. It listens on localhost only, telemetry stays off, its server starts when Blender opens. Then a headless test: a clicker sculpt and a turned model part |
 | Layerling in `~/layerling` | local copy of the Layerling editor, built for production |
 | Layerling server at login | macOS LaunchAgent `com.elkana.layerling`; Windows Startup shortcut; Linux systemd user service `elkana-layerling` |
 | "Layerling" app | macOS `~/Applications/Layerling.app`, a native window built with swiftc (one dedicated editor per chat); Windows Start menu and desktop shortcuts to the same app launcher (Edge or Chrome) |

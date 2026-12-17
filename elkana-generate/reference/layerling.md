@@ -6,6 +6,9 @@ installer made. The AI drives the open editor through Layerling's MCP server (`l
 watches every shape appear and can edit by hand afterwards. Layerling's own skill `layerling-mcp-skill`
 (installed next to this one) documents every tool; read it for anything not covered here.
 
+Free-form parts (curved, turned, lofted, swept, organic or sculpted) are shaped in Blender first and
+imported into the same project; Layerling then adds the exact features. Read `blender.md`.
+
 ## Connecting
 
 1. **Reserve one design and one editor per conversation.** Use a stable chat ID (or generate a UUID once and keep it in this chat). Run `<python> <tools>/editor_session.py claim <design> <chat-id>` before creating or opening the model. Separate names can be edited at the same time across clients. If a name belongs to another chat, use a separate variant name or wait for that edit. Release with the same arguments and `release` after saving and verifying, or on cancellation. For an abandoned reservation, verify the owning chat has stopped before releasing it.
@@ -74,7 +77,8 @@ existing print and assembly plates, and update the affected geometry on both.
    to the canonical `<layerling>` path from `elkana_config.py paths <name> --make`. Use that same project
    and path for revisions, keeping the user's edits. Assembly, fit checks, print layout and retries all
    happen in the same project. When resuming, read the scene and list the plates before creating anything.
-2. **Build and check the assembly.** On plate 1, build the parts in their assembled poses. Add cuts and edge
+2. **Build and check the assembly.** On plate 1, build the parts in their assembled poses: import the
+   Blender-shaped parts (`blender_layerling.py`, `blender.md`) and build the crisp parts around them. Add cuts and edge
    treatments and colour each part with its spool hex. Export by object ID for fit checks and product
    pictures. Use a scratch directory outside `<stl_dir>` and give each assembly STL the same basename
    as its eventual print STL. Use `check.py --fit` for overlaps in assembled and moving positions.
