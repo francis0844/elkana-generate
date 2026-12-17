@@ -73,6 +73,14 @@ bm.export('<layerling_dir>/source/blender/twist_planter', blend='<layerling_dir>
   - `mirror_x`;
   - `union` / `cut` for free-form booleans;
   - `remesh` fuses overlapping pieces into one closed surface, followed by `decimate`.
+- **Colour details on a free-form surface** (lapels, eyes, labels, stripes): `bm.inlay(body, name, slot,
+  outline, depth=1.0, raised=.4, axis='y', side=-1)` copies the visible patch of the body's surface inside the
+  outline (seen along `axis` from `side`) and thickens it into a piece that sinks `depth` into the body and
+  stands `raised` above it. It does **not** cut the body: cutting a body by a piece that shares its surface
+  leaves open edges in Blender. The colour split is done in Layerling (`--subtract`, below), whose booleans
+  are exact. `bm.box(name, size, center)` makes a cutter; `bm.cut(obj, cutter, keep=True)` keeps the cutter
+  for a second cut. Every part needs its own name: `export` refuses two parts with the same name, because
+  their STL files would overwrite each other.
 - **Press only the face you mean:** pass `facing=(0, 0, 1)` to a `brush` stroke on a top surface when the
   part is thinner than the brush radius, or the underside is pushed up off the bed too.
 - **Guides** (`guide_box`, `guide_cylinder`) show what the part must hold, fit or clear (a soap bar, a phone,
@@ -91,6 +99,10 @@ bm.export('<layerling_dir>/source/blender/twist_planter', blend='<layerling_dir>
 1. In the design's own editor (bound as in `layerling.md`, "Connecting"):
    `<python> <tools>/blender_layerling.py <...>/manifest.json --project-id <id> [--plate N]`
    It imports each part at its modelled position, named and in its palette colour, and prints the object IDs.
+   For multicolour parts add `--subtract "BODY:PIECE,PIECE"` (once per body): each colour piece is
+   imported a second time as a hole and cut out of the body, so the body and its pieces touch without
+   overlapping and slice as clean AMS volumes. Then group each colour's pieces into one object per colour
+   (`group_objects`), so every colour exports as one STL.
 2. Add the exact features in Layerling: holes and pockets as hole shapes grouped with the Blender part,
    threads, hinges, fits, mating parts built around the imported body, text, extra crisp parts. Layerling
    cuts imported meshes cleanly (tested: an 8 mm hole and a 6 × 20 mm slot through a sculpted dish came out
@@ -99,6 +111,15 @@ bm.export('<layerling_dir>/source/blender/twist_planter', blend='<layerling_dir>
    edge rounding and face pushing don't work on them. Do soft edges in Blender, crisp edits in Layerling.
 4. Then the normal Layerling workflow: assembly reference plate, print plates, `lay_flat`, `check_print`,
    STL export, 3MF, product photos.
+
+   A part made of two prints in different materials (a PLA head on a PETG body: they don't bond) joins with
+   a keyed peg: a D-shaped peg on one part and a matching D socket in the other, 0.15 mm per side for a
+   press fit, so the head can't turn. Slice each print as its own AMS 3MF with the `clicker_slice`
+   helpers (`write_source` + `Slicer`), one multi-volume object per print. A small print gets
+   `wipe_tower_x`/`wipe_tower_y` inside the bed, or the slicer can place the prime tower outside it. Keep
+   supports in one colour: supports in a second colour add a colour change on nearly every layer.
+   In product.json list each print as a row of `print.orders` with `orders_columns` (e.g.
+   `["Print", "Filament"]`) and give the total in `single_order` (grams, hours) with `single_order_label`.
 
 ## Revisions to a Blender part
 

@@ -382,9 +382,11 @@ def shell(obj, thickness, inward=True):
     return _keep(obj, lambda: _bc._apply(obj))
 
 
-def _boolean(obj, other, op):
+def _boolean(obj, other, op, tolerant=False):
     m = obj.modifiers.new(op.lower(), 'BOOLEAN')
     m.operation, m.object, m.solver = op, other, 'EXACT'
+    if tolerant:                       # operands that fold or touch themselves (offset surfaces)
+        m.use_self, m.use_hole_tolerant = True, True
     _bc._apply(obj)
     bpy.data.objects.remove(other, do_unlink=True)
     return _paint(obj)
@@ -395,32 +397,77 @@ def union(obj, other):
     return _boolean(obj, other, 'UNION')
 
 
-def cut(obj, cutter):
-    """Carve a free-form shape out of `obj` (cutter is consumed). Exact functional holes, slots and
-    threads are Layerling's job, not this."""
-    return _boolean(obj, cutter, 'DIFFERENCE')
+def cut(obj, cutter, keep=False, tolerant=False):
+    """Carve a free-form shape out of `obj`. The cutter is consumed unless keep=True (use keep=True to
+    make two colour parts meet without overlapping: cut(body, bow_tie, keep=True)). Exact functional
+    holes, slots and threads are Layerling's job, not this."""
+    if keep:
+        tmp = cutter.copy()
+        tmp.data = cutter.data.copy()
+        bpy.context.scene.collection.objects.link(tmp)
+        return _boolean(obj, tmp, 'DIFFERENCE', tolerant)
+    return _boolean(obj, cutter, 'DIFFERENCE', tolerant)
 
 
-def twist(obj, degrees, axis='Z'):
-    """Twist the form about its axis (twisted vases, spiral handles)."""
-    m = obj.modifiers.new('twist', 'SIMPLE_DEFORM')
-    m.deform_method, m.angle, m.deform_axis = 'TWIST', math.radians(degrees), axis
-    return _keep(obj, lambda: _bc._apply(obj))
+def box(name, size, center):
+    """A plain box mesh (a cutter: flatten a base, trim a part). Not tagged as a part."""
+    b = bmesh.new()
+    bmesh.ops.create_cube(b, size=1.0)
+    for v in b.verts:
+        v.co = Vector((v.co.x * size[0] + center[0], v.co.y * size[1] + center[1], v.co.z * size[2] + center[2]))
+    return _obj_from_bm(name, b)
 
 
-def flutes(obj, count, depth, axis_center=(0, 0)):
-    """Vertical ribs or flutes on a turned form: pushes each vertex in or out by depth * cos(count * angle)."""
-    cx, cy = axis_center
-    for v in obj.data.vertices:
-        dx, dy = v.co.x - cx, v.co.y - cy
-        r = math.hypot(dx, dy)
-        if r < 1e-6:
-            continue
-        a = math.atan2(dy, dx)
-        k = 1 + depth * math.cos(count * a) / r
-        v.co.x, v.co.y = cx + dx * k, cy + dy * k
-    obj.data.update()
-    return obj
+def _inside(pt, poly):
+    x, y = pt
+    ins = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i - 1], poly[i]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            ins = not ins
+    return ins
+
+
+def inlay(obj, name, slot, outline, depth=1.0, raised=.4, axis='y', side=-1, cut_body=False):
+    """A colour patch on a curved surface: lapels, a belly patch, eyes, brows, stripes, a logo.
+    outline: closed 2D outline seen along `axis` ('y': points (x, z) seen from the front or back; 'x': (y, z);
+    'z': (x, y) seen from above); side -1 takes the surface facing -axis (the front for 'y'), +1 the other.
+    The patch follows the surface inside the outline, reaches `depth` mm into the part and stands `raised`
+    mm proud of it (at least .3: a patch exactly flush shares the surface and the cut leaves open edges);
+    Returns the new part. Keep art at least 1.0 mm wide; the outline's edge follows the mesh's triangles,
+    so remesh obj finely first.
+    The patch overlaps `obj`. Separate the colours in Layerling (its cuts are exact and robust): group a
+    copy of each patch as a hole with the body (blender_layerling.py --subtract does it). cut_body=True cuts
+    it here instead; that works on simple forms but often leaves open edges on dense sculpted bodies."""
+    ax = 'xyz'.index(axis)
+    o2 = [i for i in range(3) if i != ax]
+    want = Vector([0, 0, 0])
+    want[ax] = side
+    b = _bc._tri_bmesh(obj)
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromBMesh(b)
+
+    def keep(f):
+        c = f.calc_center_median()
+        if f.normal.dot(want) < .3 or not _inside((c[o2[0]], c[o2[1]]), outline):
+            return False
+        hit = tree.ray_cast(c + want * .05, want)      # seen from that side, not behind a hand or an arm
+        return hit[0] is None
+    drop = [f for f in b.faces if not keep(f)]
+    bmesh.ops.delete(b, geom=drop, context='FACES')
+    if not b.faces:
+        b.free()
+        raise ValueError(f'inlay {name}: no surface of {obj.name} inside the outline, facing that way')
+    piece = _obj_from_bm(name, b)
+    m = piece.modifiers.new('thick', 'SOLIDIFY')
+    m.thickness = depth + raised
+    m.offset = (raised - depth) / (raised + depth)
+    m.use_rim, m.use_rim_only, m.use_even_offset, m.use_quality_normals = True, False, False, True
+    _bc._apply(piece)
+    _bc.remesh(piece, .12)                  # one clean closed patch (the solidified edge can fold)
+    if cut_body:
+        cut(obj, piece, keep=True)
+    return part(piece, name, slot)
 
 
 # ---------------------------------------------------------------- checks and export
@@ -440,11 +487,22 @@ def export(out_dir, blend=None):
     pal = list(sc.get('model_palette', []))
     man = dict(title=sc.get('model_title', ''), palette=pal, blend=str(blend) if blend else None,
                live=live(), frame='blender: z up from the bed, front -y, mm', parts=[])
+    used = set()
+    names = [o.name for o in parts()]
+    dup = {n for n in names if names.count(n) > 1}
+    if dup:
+        man['problems'] = [f'two parts are both named {n}: give every part its own name' for n in sorted(dup)]
     for o in sorted(parts(), key=lambda o: o.name):
         slot = int(o.get('model_slot', 0))
         problems = check(o)
         b = _bc._tri_bmesh(o)
         safe = re.sub(r'[^a-z0-9]+', '_', o.name.lower()).strip('_') or 'part'
+        if safe in used:                   # 'eye -1' and 'eye 1' must not share a file
+            k = 2
+            while f'{safe}_{k}' in used:
+                k += 1
+            safe = f'{safe}_{k}'
+        used.add(safe)
         f = out / f'{safe}.stl'
         _bc._write_stl(b, f)
         xs, ys, zs = ([v.co[i] for v in b.verts] or [0] for i in range(3))
@@ -460,7 +518,7 @@ def export(out_dir, blend=None):
                                  bed_contact_mm2=round(bed), problems=problems))
         b.free()
     if not man['parts']:
-        man['problems'] = ['no parts tagged (bm.part)']
+        man.setdefault('problems', []).append('no parts tagged (bm.part)')
     (out / 'manifest.json').write_text(json.dumps(man, indent=1))
     if blend:
         Path(blend).parent.mkdir(parents=True, exist_ok=True)

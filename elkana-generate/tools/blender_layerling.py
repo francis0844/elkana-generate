@@ -12,6 +12,9 @@ features (holes, threads, fits, text), plates, checks and export.
               swapped in place: ungrouped, the old mesh dropped, the new one grouped with the same holes,
               fits and text. Fillets applied to the whole group are lost then: re-apply them.
 --dx / --dz   shift everything (Layerling x / z, mm), e.g. to place it on another plate's centre
+--subtract BODY:PIECE[,PIECE...]   (repeatable) separate colours: a copy of each piece goes into BODY
+              as a hole, so the coloured patches (inlays, hair, shoes) and the body meet without
+              overlapping. Layerling's cuts are exact; do this here, not in Blender.
 
 Prints JSON: [{"name", "id", "size": [x, y, z], "triangles"}]. Blender frame (z up, front -y) maps to
 Layerling's x = x, z = -y, elevation = z.
@@ -78,6 +81,7 @@ def main():
     ap.add_argument('--replace', action='store_true')
     ap.add_argument('--dx', type=float, default=0.0)
     ap.add_argument('--dz', type=float, default=0.0)
+    ap.add_argument('--subtract', action='append', default=[])
     a = ap.parse_args()
     man = json.loads(Path(a.manifest).read_text())
     bad = [f"{p['name']}: {p['problems']}" for p in man['parts'] if p['problems']] + man.get('problems', [])
@@ -103,8 +107,32 @@ def main():
             new = swap_into(combined[0], new, p['name'])
         out.append(new)
         time.sleep(.1)
+    for spec in a.subtract:
+        body, pieces = spec.split(':', 1)
+        res = subtract(man, out, body, [p for p in pieces.split(',') if p], a.dx, a.dz)
+        out = [dict(o, id=res) if o['name'] == body else o for o in out]
     print(json.dumps(out, indent=1))
     return 0
+
+
+def subtract(man, out, body, pieces, dx=0.0, dz=0.0):
+    """Cut copies of `pieces` out of `body` (by part name) in Layerling; returns the body's new id."""
+    ids = {o['name']: o['id'] for o in out}
+    if body not in ids:
+        ids.update({o['name']: o['id'] for o in _objects()})
+    holes = []
+    for name in pieces:
+        p = next(q for q in man['parts'] if q['name'] == name)
+        h = import_part(dict(p, name=f'{name} (cut)'), dx, dz)
+        time.sleep(.15)
+        call('update_object', id=h['id'], hole=True)
+        holes.append(h['id'])
+    time.sleep(.3)
+    gid = call('group_objects', ids=[ids[body]] + holes, timeoutMs=300000)['object']['id']
+    time.sleep(.3)
+    hexc = next((q.get('hex') for q in man['parts'] if q['name'] == body), None)
+    call('update_object', id=gid, name=body, **({'color': hexc} if hexc else {}))
+    return gid
 
 
 def _plain(o):

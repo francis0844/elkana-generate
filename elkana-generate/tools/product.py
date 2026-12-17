@@ -218,6 +218,7 @@ def print_orders_md(pr):
     print.material_note: added as written after the material ("(Bambu PETG), up to 3 colours per clicker")
     print.single_order:  {grams_min, grams_max, hours_min, hours_max} for one order
     print.orders:        [{title, category, grams, minutes, ams_changes}], one table row each
+    print.orders_columns: names of the first two table columns (default ["Clicker", "Set"])
     print.plates:        [{plate, grams, minutes}] batch plates, listed on one line
     """
     orders = pr.get("orders") or []
@@ -227,14 +228,17 @@ def print_orders_md(pr):
     mins = [o["minutes"] for o in orders if o.get("minutes") is not None]
     grams = [o["grams"] for o in orders if o.get("grams") is not None]
     g_lo, g_hi = one.get("grams_min", min(grams, default=None)), one.get("grams_max", max(grams, default=None))
-    t_lo = min(mins) * 60 if mins else one.get("hours_min", 0) * 3600 or None
-    t_hi = max(mins) * 60 if mins else one.get("hours_max", 0) * 3600 or None
+    # a single_order given by hand wins over the table's range (one order may need every row: body + head)
+    t_lo = one["hours_min"] * 3600 if one.get("hours_min") else (min(mins) * 60 if mins else None)
+    t_hi = one["hours_max"] * 3600 if one.get("hours_max") else (max(mins) * 60 if mins else None)
     if g_lo is not None and t_lo:
-        out.append(f"- **{pr.get('single_order_label', 'One clicker (single order, base then cap)')}:** "
-                   f"{g_lo:.0f}–{g_hi:.0f} g, {fmt_time(t_lo)} – {fmt_time(t_hi)}")
+        g_txt = f"{g_lo:.0f} g" if round(g_lo) == round(g_hi) else f"{g_lo:.0f}–{g_hi:.0f} g"
+        t_txt = fmt_time(t_lo) if round(t_lo / 60) == round(t_hi / 60) else f"{fmt_time(t_lo)} – {fmt_time(t_hi)}"
+        out.append(f"- **{pr.get('single_order_label', 'One clicker (single order, base then cap)')}:** {g_txt}, {t_txt}")
     if orders:
         ams = any("ams_changes" in o for o in orders)
-        out += ["", "| Clicker | Set | Grams | Print time |" + (" AMS changes |" if ams else ""),
+        head = pr.get("orders_columns") or ["Clicker", "Set"]      # e.g. ["Print", "Filament"] for other products
+        out += ["", f"| {head[0]} | {head[1]} | Grams | Print time |" + (" AMS changes |" if ams else ""),
                 "|---|---|---|---|" + ("---|" if ams else "")]
         out += [f"| {o.get('title', '')} | {o.get('category', '')} | {o.get('grams', 0):.1f} | "
                 f"{fmt_time(o.get('minutes', 0) * 60)} |" + (f" {o.get('ams_changes', '')} |" if ams else "") for o in orders]
