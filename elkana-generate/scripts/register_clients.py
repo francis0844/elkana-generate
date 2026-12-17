@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Register the elkana-generate skill and the Layerling MCP connector in every AI app on this computer.
+"""Register the elkana-generate skill and the MCP connectors (Layerling, Blender) in every AI app on this computer.
 
 Works on macOS, Windows and Linux with only the Python standard library. The installers call it at
 the end; you can also run it on its own:
@@ -9,7 +9,8 @@ the end; you can also run it on its own:
     python register_clients.py --list          show the apps it knows and whether they were found
     python register_clients.py --only cursor,gemini
     python register_clients.py --all           also apps that were not found (creates their config)
-    python register_clients.py --remove        take the skill and the connector out again
+    python register_clients.py --remove        take the skill and the connectors out again
+    python register_clients.py --no-blender    leave the Blender connector out
 
 Apps (an app is used when its folder or command exists):
     claude-code     Claude Code CLI, and the Code tab of the Claude desktop app   ~/.claude/skills, `claude mcp add`
@@ -39,6 +40,9 @@ WINDOWS = sys.platform.startswith("win")
 MAC = sys.platform == "darwin"
 SKILL_NAME = "elkana-generate"
 LAYERLING_SKILL = "layerling-mcp-skill"
+# The Blender connector (community "MCP for Blender"), pinned so the server matches the add-on that
+# scripts/setup_blender.py installs from the same package. Change both together.
+BLENDER_MCP = "mcp-for-blender@2.6.6"
 MISSING = []
 
 
@@ -115,31 +119,31 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def json_server(path, key, entry, args, label):
-    """Put (or with --remove take out) data[key]["layerling"] = entry in a JSON config file."""
+def json_server(path, key, name, entry, args, label):
+    """Put (or with --remove take out) data[key][name] = entry in a JSON config file."""
     data, err = load_json(path)
     if data is None:
         warn(f"{label}: could not read {path} ({err}). Add this by hand under \"{key}\": "
-             + json.dumps({"layerling": entry}))
+             + json.dumps({name: entry}))
         return
     servers = data.get(key) if isinstance(data.get(key), dict) else {}
-    current = servers.get("layerling")
+    current = servers.get(name)
     if args.remove:
         if current is None:
-            ok(f"{label}: no layerling connector")
+            ok(f"{label}: no {name} connector")
         elif args.check:
-            warn(f"{label}: layerling connector would be removed from {path}")
+            warn(f"{label}: {name} connector would be removed from {path}")
         else:
-            servers.pop("layerling"); data[key] = servers; write_json(path, data)
-            done(f"{label}: layerling connector removed from {path}")
+            servers.pop(name); data[key] = servers; write_json(path, data)
+            done(f"{label}: {name} connector removed from {path}")
         return
     if current == entry:
-        ok(f"{label}: layerling connector in {path}")
+        ok(f"{label}: {name} connector in {path}")
     elif args.check:
-        miss(f"{label}: layerling connector in {path}")
+        miss(f"{label}: {name} connector in {path}")
     else:
-        servers["layerling"] = entry; data[key] = servers; write_json(path, data)
-        done(f"{label}: layerling connector {'updated' if current else 'added'} in {path}")
+        servers[name] = entry; data[key] = servers; write_json(path, data)
+        done(f"{label}: {name} connector {'updated' if current else 'added'} in {path}")
 
 
 # ---------------------------------------------------------------- skills
@@ -228,9 +232,12 @@ def clients(home):
     }
 
 
-def mcp_entry(style, wrap):
-    # On Windows the launcher is a .cmd file: start it through cmd so every app can spawn it.
-    cmd, argv = (("cmd", ["/c", wrap]) if WINDOWS and wrap.lower().endswith(".cmd") else (wrap, []))
+def launcher(wrap):
+    """(command, args) for a launcher file. On Windows a .cmd launcher starts through cmd."""
+    return ("cmd", ["/c", wrap]) if WINDOWS and wrap.lower().endswith(".cmd") else (wrap, [])
+
+
+def mcp_entry(style, cmd, argv):
     if style == "vscode":
         return {"type": "stdio", "command": cmd, "args": argv}
     if style == "opencode":
@@ -240,53 +247,65 @@ def mcp_entry(style, wrap):
     return {"command": cmd, "args": argv}
 
 
-def claude_code_mcp(wrap, args, home):
+def _shell_line(cmd, argv):
+    return " ".join(f'"{a}"' if " " in a else a for a in [cmd, *argv])
+
+
+def claude_code_mcp(servers, args, home):
+    """servers: [(name, command, args)]. One `claude mcp list` for all of them."""
     if not have("claude"):
-        warn("Claude Code: the `claude` command is not on PATH; to add the connector run:  "
-             f"claude mcp add --scope user layerling -- \"{wrap}\"")
+        for name, cmd, argv in servers:
+            warn("Claude Code: the `claude` command is not on PATH; to add the connector run:  "
+                 f"claude mcp add --scope user {name} -- {_shell_line(cmd, argv)}")
         return
     def run(*a):
-        return subprocess.run(["claude", "mcp", *a], cwd=home, capture_output=True, text=True, timeout=60)
+        return subprocess.run(["claude", "mcp", *a], cwd=home, capture_output=True, text=True, timeout=120)
     try:
-        listed = re.search(r"(?m)^layerling:", run("list").stdout or "") is not None
-        if args.remove:
-            if not listed: ok("Claude Code: no layerling connector")
-            elif args.check: warn("Claude Code: layerling connector would be removed")
+        listing = run("list").stdout or ""
+        for name, cmd, argv in servers:
+            listed = re.search(rf"(?m)^{re.escape(name)}:", listing) is not None
+            if args.remove:
+                if not listed: ok(f"Claude Code: no {name} connector")
+                elif args.check: warn(f"Claude Code: {name} connector would be removed")
+                else:
+                    run("remove", "--scope", "user", name); done(f"Claude Code: {name} connector removed")
+            elif listed: ok(f"Claude Code: {name} connector registered")
+            elif args.check: miss(f"Claude Code: {name} connector")
             else:
-                run("remove", "--scope", "user", "layerling"); done("Claude Code: layerling connector removed")
-        elif listed: ok("Claude Code: layerling connector registered")
-        elif args.check: miss("Claude Code: layerling connector")
-        else:
-            r = run("add", "--scope", "user", "layerling", "--", wrap)
-            (done if r.returncode == 0 else warn)(
-                "Claude Code: layerling connector (user scope)" if r.returncode == 0 else
-                f"Claude Code: run  claude mcp add --scope user layerling -- \"{wrap}\"")
+                r = run("add", "--scope", "user", name, "--", cmd, *argv)
+                (done if r.returncode == 0 else warn)(
+                    f"Claude Code: {name} connector (user scope)" if r.returncode == 0 else
+                    f"Claude Code: run  claude mcp add --scope user {name} -- {_shell_line(cmd, argv)}")
     except (OSError, subprocess.SubprocessError) as e:
         warn(f"Claude Code: could not run `claude mcp` ({e})")
 
 
-def codex_mcp(wrap, args, home):
+def _toml_str(v):
+    return f"'{v}'" if "'" not in v else json.dumps(v)   # TOML literal string: no escaping of \ needed
+
+
+def codex_mcp(name, cmd, argv, args, home):
     cfg = home / ".codex" / "config.toml"
     text = cfg.read_text(encoding="utf-8") if cfg.exists() else ""
-    block = re.compile(r"(?ms)^\[mcp_servers\.layerling\]\n.*?(?=^\[|\Z)")
+    block = re.compile(rf"(?ms)^\[mcp_servers\.{re.escape(name)}\]\n.*?(?=^\[|\Z)")
     present = block.search(text) is not None
     if args.remove:
-        if not present: ok("Codex: no layerling connector")
-        elif args.check: warn("Codex: layerling connector would be removed")
+        if not present: ok(f"Codex: no {name} connector")
+        elif args.check: warn(f"Codex: {name} connector would be removed")
         else:
             backup(cfg); cfg.write_text(block.sub("", text).rstrip() + "\n", encoding="utf-8")
-            done(f"Codex: layerling connector removed from {cfg}")
+            done(f"Codex: {name} connector removed from {cfg}")
         return
     if present:
-        ok(f"Codex: layerling connector in {cfg}"); return
+        ok(f"Codex: {name} connector in {cfg}"); return
     if args.check:
-        miss(f"Codex: layerling connector in {cfg}"); return
-    q = f"'{wrap}'" if "'" not in wrap else json.dumps(wrap)   # TOML literal string: no escaping of \ needed
+        miss(f"Codex: {name} connector in {cfg}"); return
     cfg.parent.mkdir(parents=True, exist_ok=True); backup(cfg)
+    extra = f"args = [{', '.join(_toml_str(a) for a in argv)}]\n" if argv else ""
     with cfg.open("a", encoding="utf-8") as f:
         f.write(("\n" if text and not text.endswith("\n") else "")
-                + f"\n[mcp_servers.layerling]\ncommand = {q}\nstartup_timeout_sec = 30\n")
-    done(f"Codex: layerling connector in {cfg}")
+                + f"\n[mcp_servers.{name}]\ncommand = {_toml_str(cmd)}\n{extra}startup_timeout_sec = 60\n")
+    done(f"Codex: {name} connector in {cfg}")
 
 
 # ---------------------------------------------------------------- main
@@ -297,10 +316,12 @@ def main():
     ap.add_argument("--list", action="store_true", help="list the apps and whether they were found")
     ap.add_argument("--all", action="store_true", help="also set up apps that were not found")
     ap.add_argument("--only", default="", help="comma-separated app names (see --list)")
-    ap.add_argument("--remove", action="store_true", help="take the skill and the connector out again")
+    ap.add_argument("--remove", action="store_true", help="take the skill and the connectors out again")
     ap.add_argument("--skill", default=None, help="the elkana-generate folder (default: next to this script)")
     ap.add_argument("--layerling-dir", default=None, help="Layerling source folder (for its MCP skill)")
     ap.add_argument("--wrap", default=None, help="the layerling MCP launcher (default: from ~/.elkana/config.json)")
+    ap.add_argument("--uvx", default=None, help="uvx, which runs the Blender connector (default: from ~/.elkana/config.json)")
+    ap.add_argument("--no-blender", action="store_true", help="leave the Blender connector out")
     ap.add_argument("--home", default=None, help=argparse.SUPPRESS)  # for testing
     args = ap.parse_args()
 
@@ -315,6 +336,14 @@ def main():
         lskill = None
     if wrap and not pathlib.Path(wrap).exists():
         warn(f"the Layerling connector launcher {wrap} does not exist (yet); apps will fail to start it")
+    servers = [("layerling", *launcher(wrap))] if wrap else []
+    # Blender connector: only once setup_blender.py found Blender and uv (paths.blender and paths.uvx).
+    uvx = args.uvx or (paths.get("uvx") if paths.get("blender") else "") or ""
+    if uvx and not args.no_blender:
+        servers.append(("blender", uvx, [BLENDER_MCP]))
+    if args.remove:   # take both out by name, whatever their launchers are
+        servers = [(n, c, a) for n, c, a in servers] + [(n, "", []) for n in ("layerling", "blender")
+                                                        if n not in {s[0] for s in servers}]
 
     table = clients(home)
     if args.list:
@@ -327,7 +356,7 @@ def main():
         print(f"unknown app(s): {', '.join(sorted(unknown))}. Known: {', '.join(table)}"); return 1
 
     print(f"AI apps  ({'remove' if args.remove else 'check' if args.check else 'register'}; "
-          f"skill {skill}; connector {wrap or 'none: Layerling not installed'})")
+          f"skill {skill}; connectors {', '.join(n for n, *_ in servers) or 'none'})")
     for key, c in table.items():
         if only and key not in only:
             continue
@@ -341,19 +370,22 @@ def main():
                 copy_skill(lskill, c["skills"], LAYERLING_SKILL, args, label)
         if key == "claude-desktop":
             skill_zip(skill, home / ".elkana" / f"{SKILL_NAME}.zip", args, label)
-        if not wrap and not args.remove:
+        if not servers:
             continue
         if key == "claude-code":
-            claude_code_mcp(wrap, args, home)
-        elif key == "codex":
-            codex_mcp(wrap, args, home)
-        elif "json" in c or "json_many" in c:
-            for p in c.get("json_many") or [c["json"]]:
-                json_server(p, c["key"], mcp_entry(c["style"], wrap), args, label)
+            claude_code_mcp(servers, args, home)
+        for name, cmd, argv in servers:
+            if key == "codex":
+                codex_mcp(name, cmd, argv, args, home)
+            elif "json" in c or "json_many" in c:
+                for p in c.get("json_many") or [c["json"]]:
+                    json_server(p, c["key"], name, mcp_entry(c["style"], cmd, argv), args, label)
         if c.get("note") and not args.remove:
             ok(f"{label}: {c['note']}")
     if not wrap and not args.remove:
         skip("Layerling connector: Layerling is not installed, so only the skill was added (OpenSCAD still works)")
+    if not any(n == "blender" for n, *_ in servers) and not args.remove:
+        skip("Blender connector: Blender or uv is not set up (clickers then sculpt in Blender without a live window, or with the kit)")
 
     if MISSING:
         return 2

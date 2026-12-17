@@ -9,11 +9,13 @@ Cursor, Gemini CLI, Windsurf, VS Code Copilot, OpenCode):
 | OpenSCAD (development snapshot) + preferences | parametric models, live preview (automatic reload, Customizer on) |
 | BOSL2 library | rounding, threads, hinges, joiners in OpenSCAD |
 | Python environment `~/.elkana/venv` | export checks, fit checks, preview renders, slicing estimates |
-| Tools `~/.elkana/tools` | scad.py, check.py, render.py, slice.py, make_3mf.py, product.py, lyl.py, layerling_app.py, cad.py, elkana_config.py |
+| Tools `~/.elkana/tools` | scad.py, check.py, render.py, slice.py, make_3mf.py, product.py, lyl.py, layerling_app.py, cad.py, elkana_config.py, clicker_kit.py, blender_clicker.py |
+| Blender ≥ 4.2 + uv | sculpts the clickers (`recipes/clicker.md` section 3). macOS: Homebrew (`blender` cask, `uv`); Windows: winget; Linux: printed for the user |
+| MCP for Blender add-on | `scripts/setup_blender.py` installs the add-on that ships with the pinned connector package (`mcp-for-blender@2.6.6`) into the folder Blender reports, enables it and saves Blender's preferences. It listens on localhost only, telemetry stays off, its server starts when Blender opens. Then a headless test clicker sculpt |
 | Layerling in `~/layerling` | local copy of the Layerling editor, built for production |
 | Layerling server at login | macOS LaunchAgent `com.elkana.layerling`; Windows Startup shortcut; Linux systemd user service `elkana-layerling` |
 | "Layerling" app | macOS `~/Applications/Layerling.app`, a native window built with swiftc (one dedicated editor per chat); Windows Start menu and desktop shortcuts to the same app launcher (Edge or Chrome) |
-| MCP connector `layerling` + the skills | `scripts/register_clients.py` adds the connector and the skills (`elkana-generate`, Layerling's `layerling-mcp-skill`) to every AI app it finds: Claude Code, Claude desktop (connector + an upload zip), Codex, Cursor, Gemini CLI, Windsurf, VS Code Copilot, OpenCode, `~/.agents/skills`. Token kept in a private file |
+| MCP connectors `layerling` and `blender` + the skills | `scripts/register_clients.py` adds the connectors (`blender` runs `uvx mcp-for-blender@2.6.6`) and the skills (`elkana-generate`, Layerling's `layerling-mcp-skill`) to every AI app it finds: Claude Code, Claude desktop (connector + an upload zip), Codex, Cursor, Gemini CLI, Windsurf, VS Code Copilot, OpenCode, `~/.agents/skills`. Token kept in a private file |
 | Settings `~/.elkana/config.json` | printer, nozzle, bed, materials, filaments, clearances, workspace, folder structure, tool paths |
 
 Everything is idempotent: what exists is kept (an existing Layerling install or app is reused), so running
@@ -22,7 +24,7 @@ install again is also the way to **update** the skill and tools or **repair** a 
 ## 1. Tell the user what's about to happen
 
 One short paragraph: what gets installed, that it takes roughly 10–20 minutes the first time (Layerling's
-build is the slow part), that nothing needs administrator rights except possibly Homebrew on a Mac (their
+build and the Blender download, about 400 MB, are the slow parts), that nothing needs administrator rights except possibly Homebrew on a Mac (their
 password, typed by them), and that their designs stay on their computer.
 
 ## 2. Run the installer
@@ -34,7 +36,9 @@ Find this skill's folder (the folder containing this file's `reference/`), then:
 - **Linux**: `bash "<skill>/scripts/install.sh"` (it hands over to `install-linux.sh`; system packages are
   printed for the user to install, never installed with sudo by the AI)
 - **Only the AI apps** (tools already there, or a new AI app was installed):
-  `<python> "<skill>/scripts/register_clients.py"` (`--list`, `--only cursor,gemini`, `--check`, `--remove`)
+  `<python> "<skill>/scripts/register_clients.py"` (`--list`, `--only cursor,gemini`, `--check`, `--remove`, `--no-blender`)
+- **Only Blender** (add-on, test sculpt, paths): `<python> "<skill>/scripts/setup_blender.py"` (`--check`,
+  `--blender <path>`), then `register_clients.py` again for the connector
 
 Run it in the background or with a long timeout (≥ 20 min); show progress to the user now and then.
 `--check` / `-Check` only reports. `--dev` / `-Dev` skips Layerling's production build (use it if the build
@@ -84,6 +88,8 @@ categories (`shop.product_info=false` turns it off).
 - OpenSCAD: build the clearance test into a scratch folder:
   copy `<templates>/clearance_test.scad` to `<workspace>/designs/clearance_test/`, add nothing, and run
   `openscad -o <scratch>/bar.stl -D 'part="bar"' clearance_test.scad` (quick smoke test).
+- Blender: the installer's `clicker sculpt test in Blender` line is OK. With Blender open, port 9876 on
+  127.0.0.1 is listening and `claude mcp get blender` (Claude Code) says Connected.
 - Layerling: the server answers at `paths.layerling_url`; `<python> <tools>/layerling_app.py new` opens the
   app with a fresh design and returns its editor number and project ID. The MCP equivalent is `layerling_new_project`.
 
@@ -95,7 +101,8 @@ Tell them, briefly and only what applies:
    and the skill load. In apps without slash commands they start with "use elkana-generate to make …".
 2. **What they still have to do**: anything the installer listed as MISSING (with its exact step).
 3. **Opening the tools**: the **Layerling** app (Applications / Start menu); it starts the server if needed
-   and must have a design open while the AI builds in it. **OpenSCAD** opens by itself when a design starts.
+   and must have a design open while the AI builds in it. **Blender** must be open while the AI sculpts a
+   clicker live; the AI clears the scene that is open in it, so keep other Blender work saved and closed. **OpenSCAD** opens by itself when a design starts.
 4. **Recommended first print**: the clearance test (`/elkana-generate openscad clearance test`) to calibrate
    fits; tell the AI which hole slides and which is snug.
 5. **How to start**: `/elkana-generate a desk hook for a 20 mm rail` (Codex: `$elkana-generate ...`),
@@ -116,6 +123,11 @@ Tell them, briefly and only what applies:
 - `layerling_list_editors` empty: a design must be open in the app; after a server restart reload the app page.
 - MCP tools missing in the AI: restart the client; check `claude mcp list` / `~/.codex/config.toml`. Meanwhile
   use `lyl.py`.
+- Blender connector fails to connect: open Blender (its add-on server starts with it). Check Edit >
+  Preferences > Add-ons > "MCP for Blender" is ticked and the N panel's MCP tab shows the server running
+  on port 9876. Only one AI app can drive Blender at a time. Without it, clickers still sculpt headless.
+- Blender add-on outdated after an update of the pinned connector version: run `uvx mcp-for-blender@<version>
+  install-addon`, then restart Blender.
 - Port 3000 taken by another program: set `LAYERLING_PORT=3100` before running the installer.
 - OpenSCAD without the Manifold backend (old stable version): it still works, just slower; install the
   development snapshot for speed.

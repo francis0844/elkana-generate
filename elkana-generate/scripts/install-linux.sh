@@ -124,6 +124,14 @@ if [ $CHECK = 0 ]; then
 else [ -f "$ELKANA_HOME/tools/scad.py" ] && ok "tools" || miss "tools"
 fi
 
+# ---------- 7b. Blender (sculpts clickers) + uv + the MCP for Blender add-on ----------
+# No sudo here: setup_blender.py finds Blender and uv, or says exactly what the user installs.
+if [ -x "$VPY" ]; then
+  BARGS=(--elkana-home "$ELKANA_HOME"); [ $CHECK = 1 ] && BARGS+=(--check)
+  "$VPY" "$SKILL_DIR/scripts/setup_blender.py" "${BARGS[@]}" || MISSING+=("Blender: see the Blender lines above")
+else miss "Blender setup (needs the Python environment first)"
+fi
+
 # ---------- 8. Layerling (local copy, starts at login as a user service, opens as an app) ----------
 responds() { curl -s -o /dev/null --max-time 2 "$URL/" 2>/dev/null || wget -q -O /dev/null -T 2 "$URL/" 2>/dev/null; }
 LDIR=""

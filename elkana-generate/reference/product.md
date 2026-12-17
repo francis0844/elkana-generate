@@ -78,6 +78,20 @@ Get the path from `elkana_config.py paths <name> --make` (`product_json`) and wr
 name the Layerling objects like their STL files: object "Base" → `base.stl`); otherwise the main colour
 from the print settings. `product.md` lists them ("colours: Black (Bottle), White (Base sleeve)").
 
+**Hand-kept fields.** `product.py` rewrites `product.md` from `product.json` on every run, and only
+`dimensions`, `size`, `print`, `images`, `colour`, `part_colours` and `design` are measured. Every other key
+in product.json is kept as written, so put hand-written facts there, never only in product.md:
+- `colours_per_set`: `{"Set name": "Colour, Colour, Colour"}` replaces the colour list on the Material line
+  ("colours per set: Fruit Stall (Red, Green, Black); ...").
+- `print` keeps any key it does not measure. A `print` with `orders` (a collection whose orders are
+  sliced separately, such as a clicker set) is kept whole rather than rebuilt from one 3MF, and the
+  Print section shows `material_note` (added after the material as written), the single-order range
+  from `single_order` or the orders, an order table from `orders`
+  (`[{"title", "category", "grams", "minutes", "ams_changes"}]`) and a batch-plate line from `plates`
+  (`[{"plate", "grams", "minutes"}]`). Update those numbers in product.json when the files are resliced.
+- `extra_md`: `{"Section heading": "markdown"}` adds text at the end of that section of product.md, or a
+  new section before the product images when the heading is not there.
+
 ## Two realistic listing photographs for every model
 
 Clicker and regenerate create their two listing images after CAD. All other model workflows use this preview step. After
@@ -120,8 +134,10 @@ the preview step.
   folder using the print STL basenames. Run
   `<python> <tools>/product.py <name> --assembly <scratch>/<part>.stl ... --no-images` to update
   measurements and keep the assembly in `.assembly/`.
-- For clickers, set `recipe` to `clicker` in the product metadata. Run `<python> <tools>/product.py <name> --photos <hero-file> <angle-file>` with the **reviewed realistic hero and feature photos** in that order. For after-CAD workflows generate the pair from the finished geometry. If the image tool is unavailable, retain the draft and report the missing photos before publishing. Include `--stl-dir <folder>` if using a nonstandard STL location. This writes
-  both images to `images/`, rebuilds `product.json` and `product.md`, and writes the archive to
+- For clickers, set `recipe` to `clicker` in the product metadata. Render the hero and feature photos with
+  `<blender> -b --factory-startup --python <tools>/clicker_photo.py -- <data.json> <file> hero|feature` (see
+  `recipes/clicker.md`, section 7) when Blender is set up. Run `<python> <tools>/product.py <name> --photos <hero-file> <angle-file>` with the **reviewed realistic hero and feature photos** in that order. For after-CAD workflows generate the pair from the finished geometry. If the image tool is unavailable, retain the draft and report the missing photos before publishing. Include `--stl-dir <folder>` if using a nonstandard STL location. This writes
+  both images to `images/`, rebuilds `product.json` and `product.md` (keeping the hand-kept fields above), and writes the archive to
   `product_zip` under `Product ZIPs/`. Verify the ZIP
   and manifest list exactly two images.
 - Keep the technical CAD preview with the print files. Share it separately only on request. Text-only

@@ -136,6 +136,26 @@ if (-not $Check) {
   Done "tools -> $ElkanaHome\tools"
 } elseif (Test-Path (Join-Path $ElkanaHome 'tools\scad.py')) { Ok "tools" } else { Miss "tools" }
 
+# ---------- 7b. Blender (sculpts clickers) + uv + the MCP for Blender add-on ----------
+function Have-Blender {
+  $roots = @($env:ProgramFiles, $env:LOCALAPPDATA, (Join-Path $env:LOCALAPPDATA 'Programs')) | Where-Object { $_ }
+  foreach ($r in $roots) { if (Get-ChildItem -Path (Join-Path $r 'Blender Foundation\Blender*\blender.exe') -ErrorAction SilentlyContinue) { return $true } }
+  return (Have 'blender')
+}
+if (-not $Check -and -not (Have-Blender)) {
+  if (Winget-Install 'BlenderFoundation.Blender' 'Blender') { Done "Blender (winget)" }
+}
+$UvxHome = Join-Path $env:USERPROFILE '.local\bin\uvx.exe'
+if (-not $Check -and -not (Have 'uvx') -and -not (Test-Path $UvxHome)) {
+  if (Winget-Install 'astral-sh.uv' 'uv') { Refresh-Path; Done "uv (winget)" }
+}
+if (Test-Path $VPy) {
+  $bargs = @((Join-Path $SkillDir 'scripts\setup_blender.py'), '--elkana-home', $ElkanaHome)
+  if ($Check) { $bargs += '--check' }
+  & $VPy @bargs
+  if ($LASTEXITCODE -ne 0) { $script:Missing += "Blender: see the Blender lines above" }
+} else { Miss "Blender setup (needs the Python environment first)" }
+
 # ---------- 8. Layerling ----------
 function Responds { try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 "$Url/" | Out-Null; $true } catch { $false } }
 $LDir = $null

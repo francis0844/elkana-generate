@@ -130,6 +130,21 @@ if [ $CHECK = 0 ]; then
 else [ -f "$ELKANA_HOME/tools/scad.py" ] && ok "tools" || miss "tools"
 fi
 
+# ---------- 7b. Blender (sculpts clickers) + uv + the MCP for Blender add-on ----------
+have_blender() { ls /Applications/Blender*.app/Contents/MacOS/Blender "$HOME"/Applications/Blender*.app/Contents/MacOS/Blender >/dev/null 2>&1 || have blender; }
+if ! have_blender && [ $CHECK = 0 ] && need_brew "Blender"; then
+  echo "        installing Blender (about 400 MB) ..."
+  brew install --cask blender >/dev/null 2>&1 && done_ "Blender (Homebrew)" || warn "brew install --cask blender failed"
+fi
+if ! have uvx && [ $CHECK = 0 ] && need_brew "uv"; then
+  brew install uv >/dev/null 2>&1 && hash -r && done_ "uv (Homebrew)" || warn "brew install uv failed"
+fi
+if [ -x "$VPY" ]; then
+  BARGS=(--elkana-home "$ELKANA_HOME"); [ $CHECK = 1 ] && BARGS+=(--check)
+  "$VPY" "$SKILL_DIR/scripts/setup_blender.py" "${BARGS[@]}" || MISSING+=("Blender: see the Blender lines above")
+else miss "Blender setup (needs the Python environment first)"
+fi
+
 # ---------- 8. Layerling (local copy, starts at login, opens as an app) ----------
 responds() { curl -s -o /dev/null --max-time 2 "$URL/" ; }
 LDIR=""

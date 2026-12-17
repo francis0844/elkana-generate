@@ -229,6 +229,17 @@ def to_manifold(t):
     return M(md.Mesh(np.asarray(t.vertices, np.float32), np.asarray(t.faces, np.uint32)))
 
 
+def mesh(path, x=0.0, y=0.0, z=0.0):
+    """A watertight mesh file (STL, OBJ, PLY), e.g. a piece sculpted in Blender, as a solid in mm."""
+    t = trimesh.load(str(path), force='mesh', process=True)
+    t.merge_vertices()
+    trimesh.repair.fix_normals(t)
+    m = to_manifold(t)
+    if m.status() != md.Error.NoError or m.is_empty():
+        raise ValueError(f'{Path(path).name}: not a closed solid ({m.status()}); remesh it in Blender')
+    return m.translate([x, y, z]) if (x or y or z) else m
+
+
 # ---------------------------------------------------------------- the clicker
 class Clicker:
     """One keychain clicker: a fixed sculpted base with the switch seat and eyelet, and a moving sculpt."""
@@ -240,31 +251,73 @@ class Clicker:
         self.slug = slug or title.lower().replace(' ', '_').replace('-', '_')
         self.base, self.cap = [], []          # [(slot, Manifold), ...] in painting order
         self._art = {}                        # id(part) -> art, so inlays survive the housing rebuild
+        self.art_problems = []                # inlays that landed on something in front of the body
+        self.kit_only = None                  # reason this design is not sculpted in Blender (crisp geometry)
         self.eyelet_side = 1                  # +1 right, -1 left, 'back' (+y) or 'front' (-y)
         self.eyelet_y = 1.7                   # eyelet position along the edge for left/right
         self.eyelet_x = 0.0                   # ... and for back/front
         self.view = 'front'                   # 'front': stands up, seen from -y; 'top': lies on its back,
                                               # face and button point up (+z), seen from above
 
+    def add_blender(self, manifest):
+        """Add the pieces sculpted in Blender (blender_clicker.export) to the base and the cap, in their
+        painting order. Call it before inlay(), so the flush art lands on the Blender surface."""
+        man = json.loads(Path(manifest).read_text())
+        bad = man.get('problems', []) + [f"{p['name']}: {q}" for p in man['parts'] for q in p['problems']]
+        if bad:
+            raise ValueError(f'{self.title}: fix the Blender parts first: {bad}')
+        for p in sorted(man['parts'], key=lambda p: (p['kind'], p['order'])):
+            if not 0 <= p['slot'] < len(self.palette):
+                raise ValueError(f"{p['name']}: colour slot {p['slot'] + 1} is not in the palette")
+            (self.base if p['kind'] == 'base' else self.cap).append((p['slot'], mesh(p['file'])))
+        if man.get('view'):
+            self.view = man['view']
+        self.blender = man.get('blend')
+        self.blender_live = bool(man.get('live'))
+        return self
+
     # Flush artwork: project a front-view outline onto the surface so it prints as a shallow
     # inlay in its own colour, never a raised sticker or a detail that wraps down the sides.
-    def inlay(self, parts, slot, art, depth=1.65, proud=.143, view='front'):
+    def inlay(self, parts, slot, art, depth=1.65, proud=.143, view='front', onto=None):
         """proud: how far the art stands out of the curved surface (0.143 mm reads crisply; 0 = flush).
+        onto: the one body to press the art onto (e.g. a Blender head). Without it the art follows the
+        frontmost surface, so a petal or frill in front of the face would tear the art's edge.
         view 'front': art is drawn in the front (x, z) plane and projected onto the -y face.
         view 'top': art is drawn in the (x, y) plan and projected down onto the upward face."""
         g = union([m for _, m in parts])
+        surf = onto if onto is not None else g
         skin = art.extrude(depth).refine_to_length(1.6).to_mesh64()
         pts = np.array(skin.vert_properties[:, :3])
-        verts = []
+        verts, thin = [], {}
+        back = 1.435                          # the art reaches this deep behind the surface it lands on
+
+        def solid(hits, axis):
+            # The first thing the ray meets is thinner than the art's depth and the body sits behind it, past
+            # a gap: the art landed on a petal, frill or ear in front of the body and its edge tears there.
+            # A ray grazing the rim of a rounded shape (a cheek, a fry, a cherry) is thin too, but hits it
+            # side-on and nothing visible tears, so only a piece facing the art (within ~55 degrees) counts.
+            if len(hits) < 3 or abs(hits[0].normal[axis]) < .57:
+                return 99
+            p = [h.position[axis] for h in hits[:3]]
+            return abs(p[1] - p[0]) if abs(p[2] - p[0]) < 12 else 99
         for u, v, d in pts:
             if view == 'top':
-                hits = g.ray_cast([u, v, 90], [u, v, -40])
+                hits = surf.ray_cast([u, v, 90], [u, v, -40])
                 top = hits[0].position[2] if hits else 8
+                thin[(round(u, 3), round(v, 3))] = solid(hits, 2) < back if hits else False
                 verts.append([u, v, top - 1.435 + d * 4.3])
             else:
-                hits = g.ray_cast([u, -40, v], [u, 40, v])
+                hits = surf.ray_cast([u, -40, v], [u, 40, v])
                 front = hits[0].position[1] if hits else -8
+                thin[(round(u, 3), round(v, 3))] = solid(hits, 1) < back if hits else False
                 verts.append([u, front + 1.435 - d * 4.3, v])
+        stray = sum(thin.values())
+        self.art_stray = [k for k, t in thin.items() if t]       # where, in the art's own (u, v) plane
+        if stray:
+            self.art_problems.append(
+                f'inlay (slot {slot + 1}): {stray} art points land on a thin piece (petal, frill, ear) in front '
+                f'of the body, so the art tears there: pass onto=<the body> (e.g. the Blender head) or move the '
+                f'art clear of it')
         relief = M(md.Mesh64(np.array(verts), np.array(skin.tri_verts, dtype=np.uint64)))
         shift = [0, 0, proud] if view == 'top' else [0, -proud, 0]
         parts.append((slot, relief ^ (g.translate(shift) if proud else g)))
@@ -337,15 +390,40 @@ class Clicker:
         base, base_regions = weld(b, cut + hole + floorcut)
         return base, base_regions, cap, cap_regions, (rx, hy)
 
+    def sculpt_route(self):
+        if getattr(self, 'blender_live', None) is not None:
+            return 'blender live' if self.blender_live else 'blender headless'
+        why = self.kit_only or getattr(type(self), 'legacy', None)
+        return f'kit: {why}' if why else 'kit'
+
+    def _sculpt_problems(self):
+        """With Blender set up, every design is sculpted in it (recipes/clicker.md section 3). Kit-only is
+        allowed only with a stated reason: k.kit_only = 'all crisp geometry: soda crate'."""
+        if getattr(self, 'blender_live', None) is not None or self.kit_only or getattr(type(self), 'legacy', None):
+            return []
+        try:
+            import sys
+            sys.path.insert(0, str(Path(__file__).parent))
+            import elkana_config as c
+            if not (c.CFG.get('paths') or {}).get('blender'):
+                return []
+        except Exception:
+            return []
+        return ['not sculpted in Blender: sculpt it live (blender_live.py, recipe section 3) and add_blender '
+                "its manifest, or for all-crisp geometry set k.kit_only = '<reason>'"]
+
     def build(self, stl_dir, parts_dir, min_region=.01):
         """Weld, cut the mechanics, check and export. Returns the design record for the other tools."""
         stl_dir, parts_dir = Path(stl_dir).resolve(), Path(parts_dir).resolve()
         stl_dir.mkdir(parents=True, exist_ok=True)
         parts_dir.mkdir(parents=True, exist_ok=True)
         base, bregions, cap, cregions, eyelet = self._mechanics()
-        problems = check(base, cap)
+        problems = check(base, cap) + self.art_problems + self._sculpt_problems()
         record = dict(title=self.title, slug=self.slug, category=self.category, palette=self.palette,
                       eyelet=list(eyelet), view=self.view, parts=[], problems=problems)
+        if getattr(self, 'blender', None):
+            record['blender'] = self.blender
+        record['sculpt'] = self.sculpt_route()
         for typ, solid, regions in [('base', base, bregions), ('cap', cap, cregions)]:
             name = f'{self.slug}_{typ}'
             tm = write(solid, stl_dir / f'{name}.stl')

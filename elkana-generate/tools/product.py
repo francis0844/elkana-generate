@@ -10,7 +10,8 @@
 Writes into <root>/Product/<name>/ (`elkana_config.py paths <name>`):
   product.json   the product's text, written by the AI first (title, description, category, care,
                  extra_materials, pieces); this tool adds what it measures: size per piece, print time,
-                 grams, images. Re-running keeps the text and refreshes the rest.
+                 grams, images. Re-running keeps every key it does not measure (colours_per_set, extra_md,
+                 hand keys inside print; a print with per-order "orders" is kept whole) and refreshes the rest.
   product.md     the same, readable: name, description, size, print hours, grams, images, category,
                  other materials needed.
   .photo-reference/   optional private CAD views from --references
@@ -24,6 +25,7 @@ for reference and sizing on later runs. The image tool makes the photos, and --p
 import argparse
 import json
 import math
+import os
 import pathlib
 import re
 import shutil
@@ -41,7 +43,11 @@ from elkana_config import CFG, PRINTER, design_paths  # noqa: E402
 from render import PALETTE, photo  # noqa: E402
 import hardware as hw  # noqa: E402
 
-TEXT_KEYS = ("gallery_kind", "recipe", "title", "description", "category", "care", "extra_materials", "pieces", "colours")
+# product.json keys this tool works out on every run. Every other key in product.json is the AI's or the
+# user's (text, colours_per_set, extra_md, ...) and is carried over unchanged.
+MEASURED_KEYS = ("dimensions", "size", "print", "images", "colour", "part_colours", "design")
+# Keys of "print" measured from the sliced 3MF; any other key in "print" is hand-kept.
+PRINT_KEYS = ("source", "hours", "time", "grams", "material", "plates", "note")
 
 
 def slug(s):
@@ -173,24 +179,94 @@ def reference_hardware(extra_materials, assembly):
 
 
 def publish_photos(imgdir, name, sources):
-    """Validate both photos before publishing them under the gallery filenames."""
+    """Validate both photos before publishing them under the gallery filenames.
+
+    Each photo is staged as a hidden file next to its final name and renamed into place. Never stage
+    in a temporary subfolder: on a synced folder (iCloud Desktop & Documents) deleting that folder
+    can reach the sync server before the move out of it does, and the sync then deletes the
+    published hero from images/ a few seconds after this tool has exited.
+    """
     files = [f"{name}_01_hero.png", f"{name}_02_angle.png"]
     imgdir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=imgdir) as temporary:
-        staged = [pathlib.Path(temporary) / filename for filename in files]
-        for source, target in zip(sources, staged):
+    staged = []
+    try:
+        for source, filename in zip(sources, files):
+            handle, temporary = tempfile.mkstemp(dir=imgdir, prefix=f".{filename}.", suffix=".tmp")
+            os.close(handle)
+            os.chmod(temporary, 0o644)          # mkstemp makes it owner-only; photos are shared files
+            staged.append(pathlib.Path(temporary))
             with Image.open(source) as photo_file:
-                ImageOps.exif_transpose(photo_file).convert("RGB").save(target)
+                ImageOps.exif_transpose(photo_file).convert("RGB").save(staged[-1], format="PNG")
         if staged[0].read_bytes() == staged[1].read_bytes():
             raise ValueError("The main photo and alternate angle must be different images.")
-        for source in staged:
-            source.replace(imgdir / source.name)
+        for temporary, filename in zip(staged, files):
+            temporary.replace(imgdir / filename)
+    finally:
+        for temporary in staged:
+            temporary.unlink(missing_ok=True)
     for suffix in ("02_front", "03_side", "04_top", "05_parts"):
         (imgdir / f"{name}_{suffix}.png").unlink(missing_ok=True)
     return [
         {"file": f"images/{files[0]}", "alt": "Main product photo"},
         {"file": f"images/{files[1]}", "alt": "Product from another angle"},
     ]
+
+
+def print_orders_md(pr):
+    """Print section for per-order print data kept in product.json (collections such as clicker sets).
+
+    print.material_note: added as written after the material ("(Bambu PETG), up to 3 colours per clicker")
+    print.single_order:  {grams_min, grams_max, hours_min, hours_max} for one order
+    print.orders:        [{title, category, grams, minutes, ams_changes}], one table row each
+    print.plates:        [{plate, grams, minutes}] batch plates, listed on one line
+    """
+    orders = pr.get("orders") or []
+    mat = pr.get("material") or ""
+    out = [f"- **Material:** {mat}" + (f" {pr['material_note']}" if pr.get("material_note") else "")] if mat else []
+    one = pr.get("single_order") or {}
+    mins = [o["minutes"] for o in orders if o.get("minutes") is not None]
+    grams = [o["grams"] for o in orders if o.get("grams") is not None]
+    g_lo, g_hi = one.get("grams_min", min(grams, default=None)), one.get("grams_max", max(grams, default=None))
+    t_lo = min(mins) * 60 if mins else one.get("hours_min", 0) * 3600 or None
+    t_hi = max(mins) * 60 if mins else one.get("hours_max", 0) * 3600 or None
+    if g_lo is not None and t_lo:
+        out.append(f"- **{pr.get('single_order_label', 'One clicker (single order, base then cap)')}:** "
+                   f"{g_lo:.0f}–{g_hi:.0f} g, {fmt_time(t_lo)} – {fmt_time(t_hi)}")
+    if orders:
+        ams = any("ams_changes" in o for o in orders)
+        out += ["", "| Clicker | Set | Grams | Print time |" + (" AMS changes |" if ams else ""),
+                "|---|---|---|---|" + ("---|" if ams else "")]
+        out += [f"| {o.get('title', '')} | {o.get('category', '')} | {o.get('grams', 0):.1f} | "
+                f"{fmt_time(o.get('minutes', 0) * 60)} |" + (f" {o.get('ams_changes', '')} |" if ams else "") for o in orders]
+    named = [p for p in pr.get("plates") or [] if isinstance(p, dict) and p.get("minutes") is not None]
+    if named:
+        sizes = {sum(1 for o in orders if o.get("category") == p.get("plate")) for p in named}
+        each = f" ({sizes.pop()} clickers each)" if len(sizes) == 1 and 0 not in sizes else ""
+        out += ["", f"Batch plates{each}: " + "; ".join(
+            f"{p['plate']} {p.get('grams', 0):.0f} g, {fmt_time(p['minutes'] * 60)}" for p in named)]
+    return out
+
+
+def add_extra_md(lines, extra_md):
+    """product.json "extra_md": {"Section heading": "markdown"} is added at the end of that section
+    (a new section before Product images when the heading is not in the sheet)."""
+    if not isinstance(extra_md, dict):
+        return lines
+    for heading, text in extra_md.items():
+        block = [str(text).rstrip()]
+        starts = [i for i, l in enumerate(lines) if l == f"## {heading}"]
+        if starts:
+            end = next((i for i in range(starts[0] + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+            while end > starts[0] + 1 and lines[end - 1] == "":
+                end -= 1
+            lines[end:end] = [""] + block
+        else:
+            at = next((i for i, l in enumerate(lines) if l == "## Product images"), len(lines))
+            if at < len(lines):
+                lines[at:at] = [f"## {heading}", ""] + block + [""]
+            else:
+                lines += ["", f"## {heading}", ""] + block
+    return lines
 
 
 def main():
@@ -326,6 +402,16 @@ def main():
         printinfo = {"source": None, "hours": None, "time": "not sliced yet", "grams": None, "material": material,
                      "note": f"solid volume {vol:.1f} cm3; slice the design (3MF) for real hours and grams"}
         print("  note: no sliced 3MF found, so print time and grams are missing")
+    old_print = info.get("print") if isinstance(info.get("print"), dict) else {}
+    if old_print.get("orders"):
+        # Per-order print data (collections such as clicker sets) is kept as written: one sliced 3MF
+        # cannot stand for every order, so it is not rebuilt from the 3MF.
+        printinfo = old_print
+        plates = old_print.get("plates") or []
+        print("  note: kept the print data in product.json (it has per-order figures); edit it there to change it")
+    else:
+        printinfo = {**{k: v for k, v in old_print.items() if k not in PRINT_KEYS}, **printinfo}
+    manual_print = bool(old_print.get("orders"))
 
     # --- images ----------------------------------------------------------------------------------
     images = info.get("images", [])
@@ -353,7 +439,7 @@ def main():
     if cats and cat and not all(c.strip() in cats for c in cat.split(",")):
         print(f"  note: category '{cat}' is not one of the shop's: {', '.join(cats)}")
     extra = [e if isinstance(e, dict) else {"name": str(e)} for e in (info.get("extra_materials") or [])]
-    out = {k: info[k] for k in TEXT_KEYS if k in info}
+    out = {k: v for k, v in info.items() if k not in MEASURED_KEYS}
     out.update({"title": title, "slug": info.get("slug") or slug(title), "category": cat,
                 "description": info.get("description", ""), "extra_materials": extra,
                 "dimensions": dims_text, "size": {"overall_mm": overall, "pieces": [
@@ -365,8 +451,11 @@ def main():
 
     # --- product.md ---------------------------------------------------------------------------------
     L = [f"# {title}", ""]
-    L += [f"**Category:** {cat or '_(to choose)_'}  ", f"**Material:** {material}" +
-          (f" · colours: {', '.join(f'{c} ({p})' for p, c in part_colours.items())}" if multi
+    per_set = info.get("colours_per_set") if isinstance(info.get("colours_per_set"), dict) else {}
+    sheet_material = printinfo.get("material") or material
+    L += [f"**Category:** {cat or '_(to choose)_'}  ", f"**Material:** {sheet_material}" +
+          (f" · colours per set: {'; '.join(f'{s} ({c})' for s, c in per_set.items())}" if per_set
+           else f" · colours: {', '.join(f'{c} ({p})' for p, c in part_colours.items())}" if multi
            else f" · colour: {colour_name}" if colour_name else ""), ""]
     L += ["## Description", "", out["description"] or "_(to write)_", ""]
     L += ["## Size", ""]
@@ -377,7 +466,9 @@ def main():
               ["Sizes as printed (assembled size not measured).", ""]) + ["| Piece | Qty | Size (W × D × H) |", "|---|---|---|"]
         L += [f"| {p['name']} | {p['qty']} | {fmt_size(p['size_mm'])} |" for p in pieces] + [""]
     L += ["## Print", ""]
-    if plates:
+    if manual_print:
+        L += print_orders_md(printinfo)
+    elif plates:
         L += [f"- **Print time:** {printinfo['time']} ({printinfo['hours']} h)",
               f"- **Filament:** {printinfo['grams']:.0f} g {material}"]
         if len(plates) > 1:
@@ -392,6 +483,7 @@ def main():
         L += ["", "## Care", "", info["care"]]
     if images:
         L += ["", "## Product images", ""] + [f"![{i['alt']}]({i['file']})" for i in images]
+    L = add_extra_md(L, info.get("extra_md"))
     dp["product_md"].write_text("\n".join(L) + "\n", encoding="utf-8")
 
     # --- zip ---------------------------------------------------------------------------------------
@@ -414,7 +506,8 @@ def main():
         staged.unlink(missing_ok=True)
 
     print(f"  product: {title} | {cat or 'no category yet'} | {dims_text}")
-    print(f"  print: {printinfo['time']}, " + (f"{printinfo['grams']:.0f} g {material}" if plates else "grams unknown")
+    print("  print: " + ("per order, kept from product.json" if manual_print else
+                         f"{printinfo['time']}, " + (f"{printinfo['grams']:.0f} g {material}" if plates else "grams unknown"))
           + f" | {len(images)} images | extra materials: {', '.join(e['name'] for e in extra) or 'none'}")
     print(f"  product files: {pdir}")
     print(f"  product ZIP: {zp}")
