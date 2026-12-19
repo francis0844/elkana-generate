@@ -26,7 +26,7 @@ In **Claude Code** type them as shown. In **Codex** write `$elkana-generate` ins
 | `/elkana-generate layerling <what you want>` | Same, built in Layerling (no tool question), for any kind of object. Blender opens too and shapes the curved, organic or sculpted parts while you watch; Layerling adds the exact holes, fits and text and makes the print plates. |
 | `/elkana-generate layerling update` | Check for a Layerling application update, install it locally and verify the running version. |
 | `/elkana-generate git [repository]` | Connect an accessible repository for 3MFs and product ZIPs. Clickers stay local. |
-| `/elkana-generate calculate [design or sliced 3MF]` | Calculate the peso cost and price per finished item from the most recent slice in this chat, including filament, time, electricity, allowances and margin. |
+| `/elkana-generate calculate [design or model file]` | Calculate the peso cost and price per finished item from the current model. Unsliced 3MFs, STLs and other supported models are sliced automatically. |
 | `/elkana-generate update <design name or source path> <changes>` | Revise that design in place, including from a new conversation. |
 | `/elkana-generate structure` | Choose one folder for all your files. It's organized into `OpenSCAD`, `STL`, `Layerling`, `3MF` and `Product` subfolders, with a subfolder per design in each. Run it again any time to see or change it. |
 | `/elkana-generate filament` | Tell it which filament spools you have (material + colour). From then on the AI suggests and uses only those colours. Run it again whenever you buy or use up a spool: it updates the list. |

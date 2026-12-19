@@ -1,16 +1,31 @@
 # Calculate the cost of a sliced print
 
-Run `$elkana-generate calculate` (Claude Code: `/elkana-generate calculate`) after discussing
-a sliced model. An optional design name or sliced 3MF path can select a different model.
-This command is read-only and needs no CAD, previews, printing or publishing.
+Run `$elkana-generate calculate` (Claude Code: `/elkana-generate calculate`) to price the latest
+model discussed in the current chat. An optional design name or model path selects a different model.
+Return the price in the same request, including when the model needs slicing. Preserve the original
+files. This command needs no previews, printing or publishing.
 
-## Resolve the slice
+## Obtain slice estimates automatically
 
-- Use the latest sliced version of the model discussed in the current chat, including a just-revised
-  or re-sliced version. Use its actual slicer report, or inspect its sliced 3MF when accessible.
-  For Bambu 3MFs, the slice data and per-plate estimates are described in `tools/product.py`
-  (`read_3mf`) and `tools/clicker_slice.py`. Use matching product metadata only when it represents
-  the same slice and quantity.
+- Use the latest model version selected or revised in the chat. Reuse matching estimates from an
+  actual slice when available. For a model file, run the local tool now, including for a 3MF where it
+  is unclear whether the file is already sliced:
+
+  ```
+  <python> <tools>/estimate_print.py "<model path>"
+  <python> <tools>/estimate_print.py --settings "<name>_print.json" "<part A.stl>" "<part B.stl>"
+  ```
+
+- The tool reads an existing Bambu slice or runs Bambu Studio in temporary storage. An unsliced
+  Bambu project uses its saved plates, print settings and filament assignments. A geometry-only
+  3MF, STL, OBJ, PLY, OFF, GLB or glTF uses the configured printer and the design's print settings
+  if available. Pass `--material` for a specified material on raw geometry. When neither the model
+  nor the chat specifies material, use PETG for the estimate and disclose that choice.
+- For an editable CAD file or another format the tool cannot open directly, use its existing local
+  exporter (such as Layerling, OpenSCAD or Blender) to make a temporary print-oriented STL or 3MF
+  and run the same tool. Keep the design's print plates and omit assembly/reference plates. If the
+  slicer rejects a file, use its diagnostics to make a temporary export or correct the setup when
+  possible. Ask for a different file or missing setup only if local recovery is blocked.
 - Establish total filament consumption in grams (model, supports, brim, flushing and prime tower
   included in the slicer's total), print duration, filament material, and number of complete sellable
   items produced. Use the actual total without counting waste twice. Convert minutes and seconds
@@ -20,8 +35,8 @@ This command is read-only and needs no CAD, previews, printing or publishing.
   If several different designs share a plate, calculate the batch total and use individual sliced
   orders for individual prices when available. Label any allocation of shared time and waste.
 - When the chat contains several alternatives, use the one last selected or revised by the user.
-  If the target or essential slice data cannot be determined, ask only for what is missing. For
-  unsliced models, ask for the slice results. Never substitute raw STL weight or a guessed print time.
+  If the target or essential slice data remains unresolved after trying the local tools, ask only for
+  what is missing. Use measured slice estimates for the calculation.
 - For made-to-order designs with different colour or assembly combinations, use the exact selected
   slice; if only a range of valid single-order estimates is available, report a price range using
   the corresponding scenarios and identify the source.
@@ -78,7 +93,9 @@ calculation and display pesos to two decimal places.
 
 ## Report
 
-Identify the exact model/slice and its material, grams, print time and complete item count.
+Identify the model, whether it was sliced for this calculation, the material, grams, print time and
+complete item count. For an unspecified quantity and a single product model, price one complete item
+and state the assumption. Use the plate layout and chat for batches and multipart items.
 Show a table of every cost component, including the contribution margin and failed-attempt
 allowance, then the base production cost, calculated total price and calculated price per
 finished item. For one item the total and per-item price are the same. Show any missing

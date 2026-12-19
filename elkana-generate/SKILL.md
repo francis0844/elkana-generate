@@ -1,6 +1,6 @@
 ---
 name: elkana-generate
-description: Design printable models in live Layerling (with Blender shaping the free-form parts) or OpenSCAD and deliver checked STLs, a configured 3MF and a product ZIP with images and listing details. Use regenerate for an original Layerling design inspired by an STL or 3MF, update for an existing design, clicker for themed mechanical switch clickers, and convert for printable SVG outlines from pictures. Use calculate to price the recently sliced model in pesos. Use layerling update to check and install local application updates, and git to connect a product repository. Modeling chats use dedicated editors and package two realistic listing photographs. Other commands select or install tools, organize the workspace, record filament or show help.
+description: Design printable models in live Layerling (with Blender shaping the free-form parts) or OpenSCAD and deliver checked STLs, a configured 3MF and a product ZIP with images and listing details. Use regenerate for an original Layerling design inspired by an STL or 3MF, update for an existing design, clicker for themed mechanical switch clickers, and convert for printable SVG outlines from pictures. Use calculate to automatically slice and price the current model in pesos. Use layerling update to check and install local application updates, and git to connect a product repository. Modeling chats use dedicated editors and package two realistic listing photographs. Other commands select or install tools, organize the workspace, record filament or show help.
 argument-hint: "[install | layerling update | git | structure | filament | help | update | regenerate | convert | clicker | calculate | layerling | openscad] [design name, picture or path] [request]"
 ---
 
@@ -26,7 +26,7 @@ Reference paths are relative to this skill's folder.
 | `layerling update` (exact two-word command) | Check upstream and install the local Layerling application update | `reference/maintenance.md` |
 | `git` | Connect or change the destination repository for finished products | `reference/publishing.md` |
 | `regenerate` | Read the purpose and fit requirements from an STL or 3MF, then design a new product from scratch in live Layerling | `recipes/regenerate.md` |
-| `calculate` | Calculate per-item and total costs from the latest sliced model discussed in this chat | `reference/calculate.md` |
+| `calculate` | Calculate per-item and total costs for the current model, automatically slicing it when needed | `reference/calculate.md` |
 | `convert` | Turn a picture of a character into an outlined SVG with lines wide enough to print. No concept previews or CAD | `reference/convert.md` |
 | `clicker` | Create one or a bulk set of cute 3D keychain clickers (base + moving cap sculpted in Blender, on an MX-style switch), up to three of the user's colours, optimised for AMS, in one Layerling project with a plate per category | `recipes/clicker.md` |
 | `install` | Set up or repair everything on this computer, ask the printer questions, then guide the user | `reference/install.md` |
