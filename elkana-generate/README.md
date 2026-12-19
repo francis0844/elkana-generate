@@ -23,6 +23,7 @@ delivers print-ready STLs for your printer. Works on **macOS**, **Windows** and 
 
 7. Build an original Layerling design from a reference model with `/elkana-generate regenerate <STL or 3MF> [brief]`.
 8. Turn a character picture into printable outlines: `/elkana-generate convert <picture>`.
+9. Calculate the print cost from the latest slice in the chat: `/elkana-generate calculate`.
 
 Use `/elkana-generate layerling update` to update the local app and `/elkana-generate git` to configure product publication. Each modeling chat uses its own Layerling editor. Every finished product ZIP contains a realistic hero and feature photo.
 
@@ -30,7 +31,7 @@ Use `/elkana-generate layerling update` to update the local app and `/elkana-gen
 
 ## What's inside
 
-- `SKILL.md`: the skill (routes `install`, `structure`, `filament`, `help`, `regenerate`, `convert`, `layerling`, `openscad`, and new designs)
+- `SKILL.md`: the skill (routes `install`, `structure`, `filament`, `help`, `regenerate`, `convert`, `calculate`, `layerling`, `openscad`, and new designs)
 - `reference/`: the workflow, design rules, OpenSCAD and Layerling guides, install guide, help
 - `scripts/install.sh`, `scripts/install.ps1`: installers (idempotent; run again to update)
 - `tools/`: Python tools copied to `~/.elkana/tools` (build/check OpenSCAD designs, check STLs, render previews,

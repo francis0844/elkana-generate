@@ -77,6 +77,8 @@ Layerling connector does work in chat: the AI can build in Layerling from there.
 3. Tell it which filaments you have: `/elkana-generate filament`.
 4. Recommended first print: the clearance test (`/elkana-generate openscad clearance test`), so fits come out right.
 
+After slicing a model, run `/elkana-generate calculate` to get the peso cost and price per finished item from the latest slice discussed in the chat.
+
 The full guide is `/elkana-generate help`, or `elkana-generate/reference/help.md`.
 
 ## Options
